@@ -1,5 +1,11 @@
 # 🚀 Qwen4 雙引擎極速配置包
 
+[![GitHub stars](https://img.shields.io/github/stars/913688905/Qwen4-8G-32G-Six-Modes?style=social)](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![Hardware](https://img.shields.io/badge/GPU-RTX%205060%208GB%20%2B%2032GB%20DDR5-76B900?logo=nvidia&logoColor=white)](https://github.com/913688905/Qwen4-8G-32G-Six-Modes)
+[![Bilibili](https://img.shields.io/badge/Bilibili-185%20t%2Fs%20%E5%AF%A6%E6%B8%AC-00A1D6?logo=bilibili&logoColor=white)](https://www.bilibili.com/video/BV1LyCazyEJx/)
+
 **8GB RTX 5060 Laptop + 32GB DDR5 筆電實測：128K 峰值 189.3 t/s ｜ 原生 1M 零讀盤 ｜ 6 大場景一鍵切換**
 
 ![Final 5 Champions Grand Dashboard](results/charts/final_5_champions_grand_dashboard.png)
@@ -8,6 +14,25 @@
 
 > **測試平台**：NVIDIA RTX 5060 Laptop GPU（8,151 MiB, Blackwell sm_120）· Intel Core i7-13700HX · 31.72 GiB DDR5-4800 · YMTC 1TB NVMe · Windows 11 · Driver 581.42 / CUDA 13.0
 > **測試日期**：2026-12-06 ~ 2026-12-09
+
+---
+
+## 🌍 English Summary
+
+**Running Qwen4-35B-A3B on an 8 GB laptop GPU — 189 t/s at 128K context, 1M context with zero disk reads.**
+
+This repo ships six tested deployment profiles for serving **Qwen4-35B-A3B** (MoE, 35B total / ~3B active) on an **RTX 5060 Laptop 8 GB + 32 GB DDR5** machine, across two independent engines: **Strata** (any RTX 20–50) and **Basalt** (NVFP4, Blackwell `sm_120+` only).
+
+| Metric | Baseline | Best measured |
+|:--|:--|:--|
+| Decode, short chat | 69.9 t/s @ 64K | **189.3 t/s** peak @ 128K |
+| Prefill, 20K prompt | 1,773 t/s | **5,948 t/s** |
+| Native context | 64K | **1M tokens, 0 disk reads** |
+| 30-task hard benchmark | — | **27/30 (93.1%)** |
+
+Everything is reproducible: `REPRODUCE.md` covers model acquisition, exact CLI flags, and the benchmark harness. Profiles live in `mode_switcher/profiles/`, raw measurements in `results/`.
+
+> All numbers come from one specific machine (RTX 5060 Laptop 8 GB, i7-13700HX, 32 GB DDR5-4800, Windows 11, driver 581.42 / CUDA 13.0). Treat them as a **reproduction target**, not a guarantee — the README's first section explains why your numbers may differ.
 
 ---
 
@@ -181,6 +206,21 @@ python mode_switcher/qwen4_mode_switcher.py switch --mode 6_human_q4 --eager
 - **我們 30 題硬核同測**：`Basalt NVFP4`（`27/30`, 嚴格 `93.1%`）與 `Strata UD-IQ4_XS`（`27/30`, 嚴格 `89.7%`）只差 1 題邊界題，寫碼、工具、純中文 6 題幾乎打平。
 - **底層對標 BF16 精度**：Basalt 官方 20.5 萬行精測顯示，經過 GPTQ 誤差反饋校準且解碼保持 16-bit 啟動值的 `NVFP4`，**寫碼（Top-1 `97.63%`, KLD `0.0144`）與推理（Top-1 `97.76%`, KLD `0.0188`）幾乎無損**，但多語言／中文閒聊偏移略高（KLD `0.1273`, Top-1 `91.18%`）；而更高位寬的 GGUF `UD-Q4_K_XL`（`24.72 GB`, ~5.16 bpw）對原版文風貼合更緊，但對 32G 電腦記憶體壓力極大。
 - **實戰選型**：**RTX 50 系**追求極致長文讀題（`5,294–5,948 t/s`）選 **Basalt NVFP4**；**RTX 30/40 系、Mac 或看重中文寫作速度與 100% 零超時穩定**，選 **`6_human_q4` (`UD-IQ4_XS`)** 品質完全不輸！
+
+---
+
+## 💬 回饋與交流（歡迎實測資料砸過來）
+
+**歡迎大家使用之後回饋。** 如果你有更好的參數組合、更快的量化方案，或者在自己的機器上跑出了不一樣的數字 —— 歡迎直接開 Issue / Pull Request，把你的 benchmark 結果上傳上來。
+
+也可以到 B 站找我：**@香霖茗**，影片底下留言或私訊都行，有問必答。
+
+如果你覺得這個倉庫對你有幫助：
+
+- 點個 **⭐ Star** —— 真的能讓更多 8G 顯卡的用戶找到它
+- 去 <https://www.bilibili.com/video/BV1LyCazyEJx/> 給個 **三連**（按讚、投幣、收藏）
+
+> **提交實測資料時請一併附上**：GPU 型號與顯存、記憶體容量與頻率、驅動版本、引擎版本、完整啟動參數。沒有這些，數字沒法比對，也沒法復現。
 
 ---
 
