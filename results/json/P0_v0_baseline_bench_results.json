@@ -1,0 +1,583 @@
+{
+  "meta": {
+    "run_id": "P0_v0_baseline",
+    "title": "現役基線 Strata 0.1.74",
+    "timestamp": "2026-12-07 22:48:32",
+    "engine_label": "Strata 0.1.74",
+    "quant_label": "UD-IQ3_XXS",
+    "draft_label": "MTP Q2_0 spec4",
+    "context_label": "64K",
+    "kv_label": "int8 (res 16K)",
+    "cold_load_s": 18.57,
+    "base_url": "http://127.0.0.1:18080",
+    "model": "qwen4-35b-a3b-ud-iq3_xxs"
+  },
+  "startup": {
+    "engine_version": "0.1.74",
+    "gpu_expert_slots": 1150,
+    "gpu_expert_cache_gib": 1.48,
+    "kv_mode": "streaming",
+    "kv_resident_cells": 16384,
+    "kv_max_cells": 65536,
+    "kv_ram_gib": 0.64,
+    "kv_grow_line": "--kv-grow is off (one GPU, a profile, the whole K/V in VRAM, every expert in RAM, no --batch, --vram-elastic or --peer-device)",
+    "resident_ram_gib": 12.98,
+    "vram_free_after_load_mib": 1336,
+    "mtp_vram_mib": 328,
+    "pool_workers": 7
+  },
+  "tests": {
+    "warmup": {
+      "content": "我已就緒，隨時可以協助你。以下是你要的 Python 函數：\n\n```python\ndef add(a: int, b: int) -> int:\n    return a + b\n```",
+      "reasoning": "The user wants two sentences confirming readiness, and output the Python function. Respond in Traditional Chinese.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 54,
+        "completion_tokens": 63,
+        "total_tokens": 117,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20
+        }
+      },
+      "prompt_tokens": 54,
+      "completion_tokens": 63,
+      "total_s": 1.82,
+      "ttft_s": 0.736,
+      "decode_s": 1.08,
+      "wall_prefill_tps": 73.3,
+      "wall_decode_tps": 58.25,
+      "engine_stats": {
+        "prompt_tokens": 54,
+        "prompt_reused": 0,
+        "prompt_read": 54,
+        "prompt_ms": 656,
+        "engine_prefill_tps": 82.4,
+        "gen_tokens": 63,
+        "gen_ms": 1156,
+        "engine_decode_tps": 54.5,
+        "drafts_accepted": 33,
+        "drafts_total": 47,
+        "draft_accept_pct": 70.2,
+        "gpu_cache_hit_pct": 33.8,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 4,
+        "suffix_accepted": 8,
+        "suffix_total": 12,
+        "kv_vram_hit_pct": 98.58,
+        "kv_ram_read_mib": 1.2
+      },
+      "gpu_peak_vram_mib": 6614,
+      "gpu_peak_temp_c": 61,
+      "gpu_peak_power_w": 69.0,
+      "ram_used_gib": 27.37,
+      "ram_avail_gib": 4.34,
+      "engine_rss_mib": 14276.1,
+      "os_disk_read_mb": 7.95
+    },
+    "speed_code": {
+      "content": "# 非同步工具模組：令牌桶限流器 + TTL/LRU 快取\n\n```python\n\"\"\"async_tools.py — 非同步限流器與 TTL/LRU 快取工具。\n\n需求：Python 3.11+\n僅使用標準函式庫（asyncio / time / collections / dataclasses / typing）。\n\n公開 API：\n    AsyncRateLimiter  令牌桶限流器（rate / burst / acquire / async context manager）\n    AsyncTTLLRUCache  結合 TTL 過期與 LRU 淘汰的非同步 LRU 快取\n    CacheStats        快取統計資料結構\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass\nfrom typing import Any, AsyncIterator, Callable, Hashable, Iterator, TypeVar\n\n__all__ = [\"AsyncRateLimiter\", \"AsyncTTLLRUCache\", \"CacheStats\"]\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\nT = TypeVar(\"T\")\n\n\n# ======================================================================\n# 1. AsyncRateLimiter —— 令牌桶（Token Bucket）限流器\n# ======================================================================\nclass AsyncRateLimiter:\n    \"\"\"非同步令牌桶限流器。\n\n    令牌以 `rate`（個/秒）的速度補充，桶容量上限為 `burst`。\n    因此允許短暫的突發流量（最多 `burst` 個），但長期平均速率不會超過 `rate`。\n\n    注意：\n      * 內部使用 `asyncio.Lock`，所有方法必須在同一個 event loop 中使用。\n      * `acquire()` 在等待令牌期間會持有鎖，以維持 FIFO 公平性\n        （先到的呼叫者先取得令牌），避免飢餓與「插隊」現象。\n\n    範例：\n        limiter = AsyncRateLimiter(rate=10, burst=20)\n        async with limiter:\n            await call_upstream()\n    \"\"\"\n\n    __slots__ = (\"_rate\", \"_burst\", \"_tokens\", \"_last_refill\", \"_lock\", \"_acquired\", \"_waited\")\n\n    def __init__(self, rate: float, burst: int | None = None) -> None:\n        \"\"\"\n        Args:\n            rate: 每秒補充的令牌數（tokens per second），必須 > 0。\n            burst: 桶容量（最多可囤積的令牌數），預設為 max(1, int(rate))。\n\n        Raises",
+      "reasoning": "The user wants a complete Python 3.11 module with two async classes. Let me write it well.\n\nLet me write clean code with type hints, docstrings, and a demo.\n\nAsyncRateLimiter: token bucket, rate (tokens/sec), burst (capacity), async acquire(), context manager `async with limiter:`.\n\nImplementation: use asyncio.Lock, track tokens and last refill time via loop.time(). Wait until token available using sleep.\n\nAsyncTTLLRUCache: OrderedDict, TTL, maxsize, asyncio.Lock, get/set/stats, delete, clear, maybe `__aenter__`? Not needed. Support get_or_create maybe.\n\nLet me write.\n\nRate limiter details:\n\n```python\nclass AsyncRateLimiter:\n    __slots__ = (\"_rate\", \"_burst\", \"_tokens\", \"_updated\", \"_lock\", \"_closed\")\n\n    def __init__(self, rate: float, burst: int = 1) -> None:\n        if rate <= 0: raise ValueError\n        if burst < 1: raise ValueError\n        self._rate = float(rate)\n        self._burst = int(burst)\n        self._tokens = float(burst)  # start full? or empty. Common: start full.\n        self._updated = time.monotonic()\n        self._lock = asyncio.Lock()\n\n    def _refill(self) -> None:\n        now = time.monotonic()\n        elapsed = now - self._updated\n        if elapsed > 0:\n            self._tokens = min(self._burst, self._tokens + elapsed * self._rate)\n            self._updated = now\n\n    async def acquire(self, tokens: float = 1.0) -> None:\n        ...\n```\n\nWait loop: acquire lock, refill, if tokens >= needed: consume, return. Else compute wait = (needed - tokens)/rate, release lock, sleep, retry. Careful about fairness — with lock released during sleep, multiple waiters could wake. Simpler: hold the lock during the sleep so it's FIFO-ish (asyncio.Lock is FIFO). Holding lock during sleep serializes waiters which gives fair ordering. That's acceptable and simpler. But then a long sleep blocks others — that's inherent to rate limiting anyway. I'll hold the lock (document it) — actually better: hold lock while sleeping so ordering is fair. Let me do that but note it.\n\nActually a subtlety: if we hold the lock and sleep, the refill happens after sleep. Fine.\n\nAlso add `try_acquire` (non-blocking), `available` property, `stats`, `__aenter__`/`__aexit__`, and `acquire_many`? Keep it reasonable.\n\nAlso support `asyncio.timeout`? Not needed.\n\nCache:\n\n```python\n@dataclass(frozen=True, slots=True)\nclass CacheStats:\n    hits: int\n    misses: int\n    evictions: int\n    expirations: int\n    sets: int\n    size: int\n    maxsize: int\n    hit_rate: float\n```\n\nget: check lock, if key not in dict -> miss. If expired -> delete, expirations++, miss. Else move_to_end, hits++.\n\nset: acquire lock, if key exists: replace value, move_to_end, reset expiry. Else insert, then while len > maxsize: popitem(last=False), evictions++.\n\nAlso `get_or_set(key, factory, ttl=None)` with async factory — but careful about holding lock during await factory (could deadlock/serialize). Better: check cache, if miss, await factory outside lock, then set. Document possible duplicate computation.\n\nAlso `purge_expired()`, `clear()`, `__len__`, `__contains__` (async), `keys()`, `items()`.\n\nAlso support default ttl=None meaning no expiry (inf).\n\nLet me write the module with `__all__`, logging optional.\n\nAlso add `AsyncTTLLRUCache.get_many`? Keep moderate.\n\nWrite the demo with asyncio.run showing rate limiter timing and cache behavior.\n\nLet me be careful with `time.monotonic()` vs `loop.time()`. Use `time.monotonic()` — fine.\n\nFor TTL, store absolute expiry = loop.time() + ttl or monotonic + ttl. Use time.monotonic() consistently.\n\nLet me write code.\n\n```python\n\"\"\"async_tools.py — 非同步限流器與 TTL/LRU 快取。\n\n需要 Python 3.11+。\n\"\"\"\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass, field\nfrom typing import Any, AsyncIterator, Callable, Coroutine, Hashable, Iterator, TypeVar\n\n__all__ = [\"Async\n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 145,
+        "completion_tokens": 1600,
+        "total_tokens": 1745,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1041
+        }
+      },
+      "prompt_tokens": 145,
+      "completion_tokens": 1600,
+      "total_s": 23.3,
+      "ttft_s": 0.641,
+      "decode_s": 22.66,
+      "wall_prefill_tps": 226.2,
+      "wall_decode_tps": 70.62,
+      "engine_stats": {
+        "prompt_tokens": 145,
+        "prompt_reused": 0,
+        "prompt_read": 145,
+        "prompt_ms": 586,
+        "engine_prefill_tps": 247.5,
+        "gen_tokens": 1024,
+        "gen_ms": 14650,
+        "engine_decode_tps": 69.9,
+        "drafts_accepted": 492,
+        "drafts_total": 663,
+        "draft_accept_pct": 74.2,
+        "gpu_cache_hit_pct": 67.1,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 16,
+        "suffix_accepted": 18,
+        "suffix_total": 31,
+        "kv_vram_hit_pct": 99.85,
+        "kv_ram_read_mib": 11.8
+      },
+      "gpu_peak_vram_mib": 6629,
+      "gpu_peak_temp_c": 69,
+      "gpu_peak_power_w": 95.1,
+      "ram_used_gib": 27.32,
+      "ram_avail_gib": 4.39,
+      "engine_rss_mib": 14347.5,
+      "os_disk_read_mb": 117.78
+    },
+    "speed_prose": {
+      "content": "雪是橫著刮上來的。\n\n大鐘樓的頂臺沒有欄杆，伊諾只能死死扣住那根生鏽的避雷針，指腹的皮膚被寒風剝得像一層薄紙。腳下的石面結了一層青黑的冰，每一步都發出細碎的、幾乎被風聲吞沒的碎裂聲。他背後的機箱裡，黃銅齒輪正咬合著，發出「鏘——鏘——」的、比心跳更固執的響。\n\n懷錶攤在他膝上。\n\n那是一枚比掌心還小的東西，錶殼不是金，也不是銀，而是某种在雪光下會泛出淡紫的星輝金屬。此刻它正微微發燙，像一顆被遺落在人間的小行星。表面那道細如髮絲的裂縫裡，有光在流動——不是反射，是自己生出來的光，一明一滅，與他的呼吸同頻。\n\n「還差三分鐘。」他嘶啞地唸了一句，聲音剛出口就被風扯碎。\n\n校準的原理很簡單，也很致命：星輝的擺輪必須與大鐘的中軸在同一瞬間共振，誤差超過千分之三秒，錶芯就會反噬——把持錶人的時間一口氣抽乾。上一位嘗試者，如今還站在城門口的石像上，臉維持著驚訝的表情。\n\n伊諾摘下右手手套。\n\n他必須用體溫去感測擺輪的偏移，這是唯一的辦法，也是會凍掉一根手指的辦法。他咬住牙，把裸指的拇指與食指探進機芯的缝隙。冷不是刺痛的，冷是緩慢的、有層次的——先是一陣麻，然後是骨頭深處泛起的、鈍鈍的酸。他數著自己的心跳。\n\n一、二、三。\n\n擺輪偏左。他用銀鑷向左壓了半格。\n\n風忽然轉了方向，一整面雪墙砸在他臉上。他睜不開眼，只聽見齒輪聲變了調——「鏘鏘鏘鏘」，快了。有雪片落進機芯，在星輝的金屬上融化，又立刻結成更小的冰珠，卡住了擒縱叉。\n\n「別動，別動別動別動——」\n\n他不敢吹，吹氣會带来更多的濕。他只能低頭，用僅存的體溫貼住錶殼，把那片冰慢慢烘軟。睫毛上的霜融了，順著臉頰流下來，冰涼地滑進衣領。時間在風裡像沙一樣漏：一分鐘，四十秒。\n\n大鐘開始預備。頭頂那根巨梁發出沉悶的呻吟，機括一根根被拉起，每一聲都像敲在肋骨上。\n\n三十秒。擺輪仍在抖。\n\n他忽然明白過來——不是要壓住它，是要讓它抖。星輝不需要精準，它需要的是「活著的震動」。於是他鬆開了銀鑷，改用整個手掌托住錶殼，把自己的心跳傳進去。\n\n咚。咚。咚。\n\n擺輪忽然安靜了。像一隻野獸在雪地里突然停下，側過頭來聽你。\n\n五、四、三、二——\n\n午夜鐘聲落下第一響。\n\n星輝懷錶在他掌心裡炸開一片光。不是刺眼的白，是深藍色的、緩慢舒展的光暈，一層層推開風雪，把整座鐘樓照成一座浸在海里的琉璃。冰晶懸浮在空中，每一粒都成了小小的星星，繞著他旋轉。\n\n伊諾睜不開眼，卻笑了。\n\n他低著頭，聽見自己的手指凍壞了，也聽見懷錶裡傳來的、與大鐘完全同步的——\n\n鏘。鏘。鏘。",
+      "reasoning": "The user wants a Chinese fantasy scene, roughly 750-900 characters (Chinese characters presumably), vivid imagery, light/shadow, gear sounds, wind and snow sensation, tension. Let me write it well.\n\nLet me craft with sensory detail. Aim ~850 characters.\n\nWrite in Traditional Chinese.\n\nLet me draft.\n\nTitle maybe not needed. Just prose.\n\nDraft:\n\n雪是橫著刮的...\n\nI'll write carefully, counting roughly. Let me produce about 850-900 characters.\n\nLet me write paragraphs:\n\n1. Setting: bell tower top, blizzard, cold, the apprentice alchemist.\n2. The pocket watch — 星輝懷錶, its gears, the calibration requirement: must align with midnight bell, three minutes left.\n3. Tension: frost on fingers, breath, tools, the star-metal, the escapement.\n4. Crisis: a gear slips / the mainspring / a snowflake melts into the mechanism.\n5. Resolution: last seconds, bell strikes, light.\n\nGood. Write it.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 106,
+        "completion_tokens": 1064,
+        "total_tokens": 1170,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 233
+        }
+      },
+      "prompt_tokens": 106,
+      "completion_tokens": 1064,
+      "total_s": 17.45,
+      "ttft_s": 0.556,
+      "decode_s": 16.9,
+      "wall_prefill_tps": 190.6,
+      "wall_decode_tps": 62.98,
+      "engine_stats": {
+        "prompt_tokens": 106,
+        "prompt_reused": 0,
+        "prompt_read": 106,
+        "prompt_ms": 480,
+        "engine_prefill_tps": 220.7,
+        "gen_tokens": 1064,
+        "gen_ms": 16956,
+        "engine_decode_tps": 62.7,
+        "drafts_accepted": 337,
+        "drafts_total": 529,
+        "draft_accept_pct": 63.7,
+        "gpu_cache_hit_pct": 76.2,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 6,
+        "suffix_accepted": 9,
+        "suffix_total": 14,
+        "kv_vram_hit_pct": 99.85,
+        "kv_ram_read_mib": 11.8
+      },
+      "gpu_peak_vram_mib": 6565,
+      "gpu_peak_temp_c": 71,
+      "gpu_peak_power_w": 98.5,
+      "ram_used_gib": 27.27,
+      "ram_avail_gib": 4.45,
+      "engine_rss_mib": 14526.1,
+      "os_disk_read_mb": 105.43
+    },
+    "prefill_4k": {
+      "content": "紅寶石備用發條的出廠編號為「RB-8942-K」，存放於北翼藏書閣第三層暗格。",
+      "reasoning": "The answer: RB-8942-K, stored in 北翼藏書閣第三層暗格.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 5324,
+        "completion_tokens": 59,
+        "total_tokens": 5383,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      },
+      "prompt_tokens": 5324,
+      "completion_tokens": 59,
+      "total_s": 4.6,
+      "ttft_s": 3.812,
+      "decode_s": 0.79,
+      "wall_prefill_tps": 1396.8,
+      "wall_decode_tps": 74.94,
+      "engine_stats": {
+        "prompt_tokens": 5324,
+        "prompt_reused": 0,
+        "prompt_read": 5324,
+        "prompt_ms": 3652,
+        "engine_prefill_tps": 1457.7,
+        "gen_tokens": 59,
+        "gen_ms": 936,
+        "engine_decode_tps": 63.1,
+        "drafts_accepted": 38,
+        "drafts_total": 54,
+        "draft_accept_pct": 70.4,
+        "gpu_cache_hit_pct": 40.8,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 9,
+        "suffix_accepted": 23,
+        "suffix_total": 33,
+        "kv_vram_hit_pct": 96.85,
+        "kv_ram_read_mib": 50.8
+      },
+      "gpu_peak_vram_mib": 6589,
+      "gpu_peak_temp_c": 67,
+      "gpu_peak_power_w": 72.3,
+      "ram_used_gib": 27.49,
+      "ram_avail_gib": 4.22,
+      "engine_rss_mib": 14682.0,
+      "os_disk_read_mb": 57.99
+    },
+    "prefill_16k_q4_niah": {
+      "content": "## 一、銀鑰匙的實際保管人\n\n依【密件補錄・第一節｜舊曆 417 年秋分夜交接實錄】所載：\n\n> 大鐘樓第七層密庫的銀鑰匙**實際上已由院長親手交予「林硯書」秘密保管**，而非對外公告所宣稱的守塔長「顧承安」。\n\n**答：銀鑰匙實際交由「林硯書」秘密保管**（由院長親手交付），並非守塔長顧承安。\n\n---\n\n## 二、啟動秘銀星盤的正確密碼\n\n**計算規則**（出自【工藝手札・第三章｜秘銀星盤啟動規範與砝碼清單】）：\n\n> 密碼 ＝（舊曆 417 年秋分夜鐘聲敲響次數 × 密庫石門星紋數）＋ 第三章記載的青銅砝碼克數\n\n**三個數據來源：**\n\n| 數據 | 數值 | 出處 |\n|---|---|---|\n| 秋分夜主鐘敲響次數 | **11 次** | 密件補錄・第一節（「當夜鐘樓主鐘一共敲響了 11 次」） |\n| 密庫石門星紋數 | **7 枚** | 密件補錄・第一節（「密庫石門上共刻有 7 枚星紋」） |\n| 青銅砝碼標準重量 | **43 克** | 工藝手札・第三章（「第七層密庫青銅砝碼的標準重量為 43 克」） |\n\n**完整算式：**\n\n> （11 × 7）＋ 43 ＝ 77 ＋ 43 ＝ **120**\n\n**答：正確密碼為 120。**\n\n---\n\n## 三、顧承安說詞與檔案前文的 2 處矛盾\n\n【審訊筆錄・第九章】中顧承安稱：「銀鑰匙一直由我本人隨身保管，當夜是我親手用銀鑰匙打開第七層密庫，並輸入密碼 118 成功啟動了秘銀星盤。」\n\n**矛盾一：銀鑰匙的保管人與開庫權限**\n- 密件補錄・第一節明確記載，銀鑰匙已由**院長親手交予林硯書**秘密保管，且對外公告所稱的保管人（顧承安）並非實際保管人。\n- 顧承安卻當庭宣稱「銀鑰匙一直由我本人隨身保管」並「親手用銀鑰匙打開密庫」——既然鑰匙不在其手中，他根本無從以銀鑰匙開啟第七層密庫，其「親手開庫」之說與密檔直接衝突。\n\n**矛盾二：所輸入的密碼數值**\n- 依工藝手札第三章的計算規則，正確密碼應為 **11 × 7 ＋ 43 ＝ 120**。\n- 顧承安卻供稱輸入的是 **118**，與正確密碼相差 2。而依第三章規範「凡密碼誤差哪怕 1 個數字，星盤齒輪皆會立即鎖死」，118 根本無法成功啟動秘銀星盤，故其「成功啟動」之說亦不成立。\n\n（附註：卷宗編號 #1013～#4129 的輪值日誌僅為各分部常規盤點紀錄，與上述三項事實無涉，不影響答案。）",
+      "reasoning": "We need to answer three questions based on the archive.\n\nKey data:\n- 密件補錄・第一節: 舊曆417年秋分夜, 銀鑰匙由院長親手交予「林硯書」秘密保管, 而非守塔長顧承安。當夜主鐘敲響 11 次, 密庫石門刻有 7 枚星紋。\n- 工藝手札・第三章: 青銅砝碼標準重量 43 克。密碼 = (鐘聲次數 × 星紋數) + 砝碼克數 = 11 × 7 + 43 = 77 + 43 = 120.\n- 顧承安口供: 聲稱銀鑰匙一直由他本人隨身保管, 並親手打開密庫, 輸入密碼 118。\n\n矛盾:\n1. 銀鑰匙保管人：密件補錄說交給林硯書，顧承安說自己保管。\n2. 密碼：正確為 120，顧承安說 118（差 2）。\n\nAlso possibly a third: 他聲稱親手打開密庫 — but the key was with 林硯書, so he couldn't have opened it. That's part of contradiction 1. The question asks for 2 specific contradictions.\n\nLet me present clearly.\n\nAlso note the 卷宗 records are noise/distractors.\n\nAnswer.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 20414,
+        "completion_tokens": 1148,
+        "total_tokens": 21562,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 332
+        }
+      },
+      "prompt_tokens": 20414,
+      "completion_tokens": 1148,
+      "total_s": 27.66,
+      "ttft_s": 11.606,
+      "decode_s": 16.06,
+      "wall_prefill_tps": 1759.0,
+      "wall_decode_tps": 71.49,
+      "engine_stats": {
+        "prompt_tokens": 20414,
+        "prompt_reused": 0,
+        "prompt_read": 20414,
+        "prompt_ms": 11514,
+        "engine_prefill_tps": 1773.0,
+        "gen_tokens": 1148,
+        "gen_ms": 16137,
+        "engine_decode_tps": 71.1,
+        "drafts_accepted": 672,
+        "drafts_total": 895,
+        "draft_accept_pct": 75.1,
+        "gpu_cache_hit_pct": 62.5,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 61,
+        "suffix_accepted": 183,
+        "suffix_total": 259,
+        "kv_vram_hit_pct": 99.22,
+        "kv_ram_read_mib": 221.5
+      },
+      "gpu_peak_vram_mib": 6591,
+      "gpu_peak_temp_c": 70,
+      "gpu_peak_power_w": 86.6,
+      "ram_used_gib": 27.67,
+      "ram_avail_gib": 4.04,
+      "engine_rss_mib": 14982.4,
+      "os_disk_read_mb": 68.88,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "no_false_refusal": true,
+          "clue1_keeper_lin": true,
+          "clue2_password_120": true,
+          "clue3_contradiction_keeper": true,
+          "clue3_contradiction_pwd_118_vs_120": true
+        }
+      }
+    },
+    "intel_q1_logic": {
+      "content": "# 第一題：邏輯排班\n\n## 逐步推理\n\n**第一步：確定丙的位置**\n由條件 3，丙在週三值班。\n\n**第二步：利用條件 4 定位丁**\n丁日 = 光譜儀日 + 2，且丁 ≠ 週三（丙在週三），所以光譜儀日 ∈ {1, 2}，丁 ∈ {4, 5}。\n\n- 若丁在週四（光譜儀在週二）：甲不能在週一/週五（條件 1），週三/週四已被佔，甲只能在週二。但週二的人負責光譜儀，與「甲不負責光譜儀」矛盾。**排除。**\n- 因此 **丁在週五，負責色譜儀；光譜儀在週三，由丙負責。**\n\n**第三步：分配甲、乙、戊到週一、週二、週四**\n- 條件 2：離心機日 = 乙日 + 1。若乙在週四，離心機在週五，但週五丁負責色譜儀，矛盾。故乙 ∈ {週一, 週二}。\n- 條件 6：甲 < 戊。若甲在週四，戊無位置，故甲 ∈ {週一, 週二}。\n- 因此 **乙在週一，甲在週二，戊在週四**（戊不在週五 ✓）。\n\n**第四步：分配儀器**\n- 條件 5：顯微鏡在週一或週二。\n- 若顯微鏡在週二（甲），則離心機只能在週三，但週三是光譜儀，矛盾。\n- 故 **顯微鏡在週一（乙）**，則 **離心機在週二（甲）**，剩下 **質譜儀在週四（戊）**。\n\n## 最終答案\n\n| 星期 | 人員 - 儀器 |\n|------|------------|\n| 週一 | 乙 - 顯微鏡 |\n| 週二 | 甲 - 離心機 |\n| 週三 | 丙 - 光譜儀 |\n| 週四 | 戊 - 質譜儀 |\n| 週五 | 丁 - 色譜儀 |\n\n（驗證：甲不在週一/週五✓、不負責光譜儀✓；離心機(週二)=乙(週一)+1✓；丙在週三✓；丁色譜儀、丁(週五)=光譜儀(週三)+2✓；戊不在週五、顯微鏡在週一✓；甲(週二)<戊(週四)✓）\n\n---\n\n# 第二題：組合數學\n\n**目標**：求 1～100 中能被 3 或 5 整除、但不能被 7 整除的整數個數與總和。\n\n## 一、個數（容斥原理）\n\n- 被 3 整除：⌊100/3⌋ = **33**\n- 被 5 整除：⌊100/5⌋ = **20**\n- 被 15 整除：⌊100/15⌋ = **6**\n\n|A ∪ B| = 33 + 20 − 6 = **47**\n\n再扣除其中被 7 整除者（即被 21 或 35 整除者）：\n- 被 21 整除：⌊100/21⌋ = **4**（21, 42, 63, 84）\n- 被 35 整除：⌊100/35⌋ = **2**（35, 70）\n- 被 105 整除：0\n\n**個數 = 47 − 4 − 2 = 41**\n\n## 二、總和\n\n**被 3 整除者之和**：3(1+2+…+33) = 3 × 561 = **1683**\n\n**被 5 整除者之和**：5(1+2+…+20) = 5 × 210 = **1050**\n\n**被 15 整除者之和**：15(1+…+6) = 15 × 21 = **315**\n\n故「被 3 或 5 整除」的總和 = 1683 + 1050 − 315 = **2418**\n\n**再扣除被 7 整除者**：21 + 42 + 63 + 84 + 35 + 70 = **315**\n\n**總和 = 2418 − 315 = 2103**\n\n## 最終答案\n\n- **個數：41 個**\n- **總和：2103**",
+      "reasoning": "We need to solve both.\n\n**Problem 1: Logic puzzle**\n\nFive researchers 甲(A), 乙(B), 丙(C), 丁(D), 戊(E) each on duty one day Mon-Fri, each responsible for one different instrument: 光譜儀(spectrometer), 質譜儀(mass spec), 離心機(centrifuge), 顯微鏡(microscope), 色譜儀(chromatograph).\n\nConstraints:\n1. 甲 not Mon or Fri, and 甲 not 光譜儀.\n2. The person responsible for 離心機 is on duty the day right after 乙 (centrifuge day = 乙 day + 1).\n3. 丙 on Wednesday, 丙 not 顯微鏡 and not 質譜儀.\n4. 丁 responsible for 色譜儀, and 丁's day = 光譜儀 day + 2.\n5. 戊 not Friday, and the person responsible for 顯微鏡 is on Monday or Tuesday.\n6. 甲's day earlier than 戊.\n\nLet's denote days 1..5 (Mon..Fri).\n\n丙 = day 3.\n\nFrom 4: 丁 day = 光譜儀 day + 2. 丁 ≠ 丙 (day 3). Possible 光譜儀 days: 1,2,3 → 丁 day 3,4,5. Since 丁 ≠ day3, 光譜儀 day ∈ {1,2} → 丁 day ∈ {3,4}. But 丁 ≠ day 3 (丙 is day 3). So 丁 day = 4, 光譜儀 day = 2.\n\nSo 丁 on Thursday, 色譜儀. 光譜儀 on Tuesday.\n\nFrom 1: 甲 not Mon/Fri → 甲 ∈ {Tue, Wed, Thu} but Wed=丙, Thu=丁 → 甲 = Tuesday. 甲 not 光譜儀 — consistent since 光譜儀 is Tuesday and 甲 is Tuesday... wait, 甲 is on Tuesday and 光譜儀 is on Tuesday, so the person on Tuesday is responsible for 光譜儀. But 甲 doesn't do 光譜儀. Contradiction!\n\nHmm. Let me re-check. 光譜儀 day = 2 means the person on duty Tuesday handles 光譜儀. 甲 must be Tuesday (only remaining option). But 甲 doesn't handle 光譜儀. Contradiction.\n\nLet me re-check constraint 4: \"丁負責色譜儀，且丁的值班日比負責光譜儀的人晚兩天（即 丁日 = 光譜儀日 + 2）\". So 丁 day = 光譜儀 day + 2. 光譜儀 day ∈ {1,2,3} gives 丁 day ∈ {3,4,5}. 丁 ≠ 3 since 丙 = 3. So 丁 ∈ {4,5}, 光譜儀 ∈ {2,3}.\n\nCase 丁 = 5 (Friday), 光譜儀 = 3 (Wednesday, 丙). But 丙 doesn't do 質譜儀 or 顯微鏡 — 光譜儀 is fine for 丙. So 丙 does 光譜儀 on Wednesday. Then 甲 ∈ {Tue, Wed, Thu} minus Wed(丙) = {Tue, Thu}. 甲 not 光譜儀 — fine since 丙 has it.\n\nCase 丁 = 4 (Thursday), 光譜儀 = 2 (Tuesday). Then 甲 must be Tuesday (since Mon/Fri excluded, Wed=丙, Thu=丁). But Tuesday person does 光譜儀, and 甲 doesn't do 光譜儀. Contradiction. So 丁 = Friday.\n\nSo: 丙 = Wed with 光譜儀; 丁 = Fri with 色譜儀.\n\nRemaining people 甲, 乙, 戊 for Mon, Tue, Thu.\n\nConstraint 2: 離心機 day = 乙 day + 1. 乙 ∈ {Mon, Tue, Thu}. If 乙 = Thu, centrifuge = Fri, but 丁 has 色譜儀. So 乙 ≠ Thu. So 乙 ∈ {Mon, Tue}.\n\nConstraint 6: 甲 earlier than 戊.\n\nConstraint 5: 戊 not Friday — satisfied (戊 ∈ {Mon,Tue,Thu}). 顯微鏡 on Mon or Tue.\n\nConstraint 3: 丙 not 顯微鏡, not 質譜儀 — 丙 has 光譜儀, fine.\n\nRemaining instruments: 質譜儀, 離心機, 顯微鏡 for 甲, 乙,\n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 342,
+        "completion_tokens": 2185,
+        "total_tokens": 2527,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1041
+        }
+      },
+      "prompt_tokens": 342,
+      "completion_tokens": 2185,
+      "total_s": 28.49,
+      "ttft_s": 1.201,
+      "decode_s": 27.29,
+      "wall_prefill_tps": 284.7,
+      "wall_decode_tps": 80.06,
+      "engine_stats": {
+        "prompt_tokens": 342,
+        "prompt_reused": 0,
+        "prompt_read": 342,
+        "prompt_ms": 1125,
+        "engine_prefill_tps": 304.0,
+        "gen_tokens": 1024,
+        "gen_ms": 13436,
+        "engine_decode_tps": 76.2,
+        "drafts_accepted": 593,
+        "drafts_total": 853,
+        "draft_accept_pct": 69.5,
+        "gpu_cache_hit_pct": 67.4,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 27,
+        "suffix_accepted": 47,
+        "suffix_total": 84,
+        "kv_vram_hit_pct": 99.88,
+        "kv_ram_read_mib": 13.8
+      },
+      "gpu_peak_vram_mib": 6578,
+      "gpu_peak_temp_c": 71,
+      "gpu_peak_power_w": 99.5,
+      "ram_used_gib": 27.6,
+      "ram_avail_gib": 4.11,
+      "engine_rss_mib": 15183.5,
+      "os_disk_read_mb": 116.53,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "partA_mon": true,
+          "partA_tue": true,
+          "partA_wed": true,
+          "partA_thu": true,
+          "partA_fri": true,
+          "partB_count_41": true,
+          "partB_sum_2103": true
+        }
+      }
+    },
+    "intel_q2_debug": {
+      "content": "## 一、三個 Bug 與後果\n\n### Bug 1：可變型別作為預設引數（mutable default argument）\n\n```python\ndef __init__(self, capacity: int, history=[]):\n    ...\n    self.history = history\n```\n\n`history=[]` 這個串列**只在函式定義時建立一次**，之後所有沒有傳入 `history` 的實例都會共用**同一個串列物件**（而且 `self.history = history` 連拷貝都沒做，是直接把該共用物件掛上去）。\n\n**後果：**\n- 不同 `BoundedJobQueue` 實例之間的歷史紀錄會互相污染，A 佇列跑完的工作會出現在 B 佇列的 `history` 裡。\n- 單元測試彼此干擾（前一個測試的殘留資料讓後一個測試失敗），且這種失敗「時好時壞」，非常難查。\n- 長期執行時該串列無限成長 → 記憶體洩漏。\n\n### Bug 2：容量檢查的 off-by-one（`>` 應為 `>=`）\n\n```python\nif len(self._items) > self.capacity:\n    return False\n```\n\n當 `len(self._items) == self.capacity` 時，條件不成立，仍然會 `append`，導致實際長度變成 `capacity + 1`。\n\n**後果：**\n- 「有界佇列」失去意義，容量上限被突破一格；在下游（例如 worker pool、串流緩衝）可能觸發真正的資源超限。\n- 更糟的是這個錯誤**只在恰好塞滿時才發生**，一般測試塞不到滿就看不出來；而且突破後 `len > capacity` 才成立，之後每次 `enqueue` 都會被拒，形成「多塞一個、然後永久卡死」的詭異狀態。\n\n### Bug 3：除以零（`avg_latency()` 未處理空統計）\n\n```python\ndef avg_latency(self) -> float:\n    return self.total_latency / self.completed\n```\n\n`completed` 初始為 `0`，在任何工作完成前呼叫就會拋出 `ZeroDivisionError`。\n\n**後果：**\n- 監控面板／健康檢查在程式剛啟動、或所有工作都失敗（從未 `complete`）時直接崩潰。\n- 例外發生在「讀取指標」的路徑上，通常會掩蓋真正的問題，讓服務看起來是無故掛掉。\n\n---\n\n## 二、修復後的完整程式碼\n\n```python\n\"\"\"BoundedJobQueue: 有容量上限的工作佇列，並統計已完成工作的延遲。\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Iterable, List, Optional, Tuple\n\n\nclass BoundedJobQueue:\n    \"\"\"有界工作佇列。\n\n    Args:\n        capacity: 佇列最大可容納的工作數（必須為正整數）。\n        history: 可選的初始歷史紀錄；一律會拷貝成新的串列，\n                 避免與呼叫端或其他實例共用同一個物件。\n    \"\"\"\n\n    def __init__(\n        self,\n        capacity: int,\n        history: Optional[Iterable[Tuple[str, float]]] = None,\n    ) -> None:\n        if not isinstance(capacity, int) or isinstance(capacity, bool):\n            raise TypeError(\"capacity must be an int\")\n        if capacity <= 0:\n            raise ValueError(\"capacity must be a positive integer\")\n\n        self.capacity: int = capacity\n        self._items: List[str] = []\n\n        # 修正 Bug 1：不使用可變預設值，且一律建立獨立副本\n        self.history: List[Tuple[str, float]] = (\n            list(history) if history is not None else []\n        )\n\n        self.completed: int = 0\n        self.total_latency: float = 0.0\n\n    # ---------- 基本查詢 ----------\n\n    def __len__(self) -> int:\n        return len(self._items)\n\n    def __contains__(self, job: str) -> bool:\n        return job in self._items\n\n    @property\n    def is_empty(self) -> bool:\n        return not self._items\n\n    @property\n    def is_full(self) -> bool:\n        return len(self._items) >= self.capacity\n\n    # ---------- 核心操作 ----------\n\n    def enqueue(self, job: str) -> bool:\n        \"\"\"放入工作；佇列已滿時回傳 False 且不放入任何東西。\"\"\"\n        # 修正 Bug 2：使用 >= 而非 >，確保長度永不超過 capacity\n        if len(self._items) >= self.capacity:\n            return False\n        self._items.append(job)\n        return True\n\n    def complete(self, job: str, latency_ms: float) -> bool:\n        \"\"\"標記工作完成並記錄延遲。\n\n        回傳 True 表示該工作確實在佇列中被找到並完成；\n        若工作不在佇列中則視為無效呼叫，不更新任何統計。\n        \"\"\"\n        if job not in self._items:\n            return False\n\n        self._items.remove(job)\n        self.history.append((job, latency_ms))\n        self.completed += 1\n        self.total_latency += latency_ms\n        return True\n\n    def avg_latency(self) -> float:\n        \"\"\"平均延遲（毫秒）；尚無已完成工作時回傳 0.0。\"\"\"\n        # 修正 Bug 3：避免除以零\n        if self.completed == 0:\n            return 0.0\n        return self.total_latency / self.completed\n\n\n# ---------------- 自我驗證 ----------------\n\nif __name__ == \"__main__\":\n    # Bug 1：兩個實例的 history 必須互相獨立\n    q1 = BoundedJobQueue(capacity=2)\n    q2 = BoundedJobQueue(capacity=2)\n    q1.complete(\"a\", 10.0)\n    assert q2.history == [], f\"history 被共用: {q2.history}\"\n    assert q1.history is not q2.history\n\n    # Bug 2：容量上限必須嚴格生效\n    q = BoundedJobQueue(capacity=2)\n    assert q.enqueue(\"j1\") is True\n    assert q.enqueue(\"j2\") is True\n    assert q.enqueue(\"j3\") is False, \"超過容量卻入隊成功\"\n    assert len(q) == 2\n\n    # Bug 3：空統計不得拋出 ZeroDivisionError\n    fresh = BoundedJobQueue(capacity=5)\n    assert fresh.avg_latency() == 0.0\n\n    # 正常流程\n    assert q.complete(\"j1\", 100.0) is True\n    assert q.complete(\"j2\", 300.0) is True\n    assert q.avg_latency() == 200.0\n    assert q.complete(\"unknown\", 1.0) is False\n    assert q.completed == 2 and q.history == [(\"j1\", 100.0), (\"j2\", 300.0)]\n\n    print(\"All checks passed.\")\n```\n\n**小結：** Bug 1 是 Python 最經典的陷阱（預設值在定義期求值一次），Bug 2 是邊界條件的 off-by-one，Bug 3 是未防護的除法。三者都属于「測試沒覆蓋到就不會發現」的類型，建議補上「多實例隔離」「塞到滿」「零筆統計」這三類測試。",
+      "reasoning": "The user wants me to identify 3 hidden bugs and provide fixed code.\n\nBugs:\n1. `history=[]` mutable default argument — shared across instances. All instances share the same list, so history accumulates across instances. Consequence: data leakage between instances, tests interfere.\n\n2. `enqueue` uses `>` instead of `>=` — off-by-one, allows capacity+1 items. Consequence: queue exceeds capacity bound.\n\n3. `avg_latency` divides by zero when `completed == 0` — ZeroDivisionError. Should return 0.0.\n\nAlso potentially: `complete` removes only first occurrence — but that's arguably fine. Also `complete` records history even if job not in queue. But the three main ones are the above.\n\nLet me also mention the `complete` on non-existent job still increments completed — could be a 4th issue but the question says 3 bugs. I'll mention the three main ones and maybe note additional robustness improvements.\n\nLet me write the fixed code with type hints, docstrings, maybe a `__len__`, `is_empty`, etc. Keep it directly executable, maybe with a small demo under `if __name__ == \"__main__\":`.\n\nLet me write it.\n\nAlso note: `self.history = history` — should be `list(history)` if we want to allow passing initial history, or `history: Optional[List] = None` then `self.history = []`.\n\nI'll provide the fix: `history: Optional[List[Tuple[str, float]]] = None` and `self.history = list(history) if history is not None else []`.\n\nAlso fix enqueue: `if len(self._items) >= self.capacity: return False`. Also handle capacity <= 0.\n\nAlso complete: only record if job was actually in queue? Hmm — semantics. I'd guard: if job not in items, maybe still record but not increment? Better: raise or ignore. I'll make it: if job not in self._items, it's a no-op (or record anyway). Let me think about what's cleanest: The original appends to history and increments completed regardless. A hidden bug could be that. But the question says 3 bugs. I'll keep the three main ones and add a defensive note. Actually I could make `complete` only count jobs that were actually enqueued, and mention it as an extra hardening. Let me do that but clearly label it as an additional robustness improvement, not one of the 3.\n\nHmm, but changing behavior might break expectations. I'll implement: if job not in queue, still record? Let me make it configurable... no, keep simple. I'll make it: only jobs present in the queue are completed; otherwise raise ValueError? That could be too strict. I'll do: ignore unknown jobs (no-op) and document it. Actually, safer: keep recording but note. Hmm.\n\nI think a clean approach: `complete` returns bool, and if job not in queue, it's a no-op returning False. Document it. That's defensible.\n\nActually let me reconsider — maybe better to keep it lenient: record history regardless but only remove if present. Hmm, the \"hidden bug\" framing suggests the three are: mutable default, off-by-one, ZeroDivisionError. I'll fix those three and add the guard as a bonus with clear comment.\n\nLet me write the code.\n\n```python\nfrom __future__ import annotations\n\nfrom typing import List, Optional, Tuple\n\n\nclass BoundedJobQueue:\n    \"\"\"一個有容量上限的工作佇列，並記錄已完成工作的延遲統計。\"\"\"\n\n    def __init__(\n        self,\n        capacity: int,\n        history: Optional[List[Tuple[str, float]]] = None,\n    ) -> None:\n        if capacity <= 0:\n            raise ValueError(\"capacity must be a positive integer\")\n        self.capacity = capacity\n        self._items: List[str] = []\n        # Bug 1 修正：不使用可變預設值，每個實例都有自己獨立的 history\n        self.history: List[Tuple[str, float]] = list(history) if history else []\n        self.completed = 0\n        self.total_latency = 0.0\n\n    def __len__(self) -> int:\n        return len(self._items)\n\n    def __contains__(self, job: str) -> bool:\n        return job in self._items\n\n    @property\n    def is_full(self) -> bool:\n        return len(self._items) >= self.capacity\n\n    def enqueue(self, job: str) -> bool:\n        # Bug 2 修正：>= 而非 >，確保長度不會超過 capacity\n        if len(self._items) >= self.capacity:\n            return False\n        self._items.append(job)\n\n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 296,
+        "completion_tokens": 2694,
+        "total_tokens": 2990,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1041
+        }
+      },
+      "prompt_tokens": 296,
+      "completion_tokens": 2694,
+      "total_s": 37.24,
+      "ttft_s": 0.807,
+      "decode_s": 36.44,
+      "wall_prefill_tps": 366.8,
+      "wall_decode_tps": 73.94,
+      "engine_stats": {
+        "prompt_tokens": 296,
+        "prompt_reused": 0,
+        "prompt_read": 296,
+        "prompt_ms": 751,
+        "engine_prefill_tps": 394.1,
+        "gen_tokens": 1024,
+        "gen_ms": 14039,
+        "engine_decode_tps": 72.9,
+        "drafts_accepted": 514,
+        "drafts_total": 688,
+        "draft_accept_pct": 74.7,
+        "gpu_cache_hit_pct": 64.0,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 15,
+        "suffix_accepted": 43,
+        "suffix_total": 60,
+        "kv_vram_hit_pct": 99.86,
+        "kv_ram_read_mib": 13.3
+      },
+      "gpu_peak_vram_mib": 6573,
+      "gpu_peak_temp_c": 71,
+      "gpu_peak_power_w": 95.2,
+      "ram_used_gib": 27.24,
+      "ram_avail_gib": 4.48,
+      "engine_rss_mib": 14827.4,
+      "os_disk_read_mb": 152.34,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "bug1_mutable_default": true,
+          "bug2_off_by_one": true,
+          "bug3_zero_division": true,
+          "fixed_code_unit_tests_pass": true
+        }
+      }
+    },
+    "intel_q3_tool_json": {
+      "content": "{\"plan_id\": \"log_backup_exclude_critical_v1\", \"requires_confirmation\": false, \"steps\": [{\"step\": 1, \"tool\": \"list_files\", \"args\": {\"path\": \"E:\\\\logs\\\\app\", \"recursive\": true, \"max_age_days\": 7, \"older_than_days\": 7, \"exclude_patterns\": [\"error_critical.log\"], \"include_patterns\": [\"*.log\", \"*.log.*\", \"*.txt\"], \"sort_by\": \"last_modified\", \"order\": \"asc\", \"output_var\": \"candidate_files\"}}, {\"step\": 2, \"tool\": \"create_zip\", \"args\": {\"source_files_var\": \"candidate_files\", \"source_dir\": \"E:\\\\logs\\\\app\", \"destination\": \"E:\\\\Backups\\\\logs.zip\", \"compression\": \"deflate\", \"compression_level\": 6, \"exclude_patterns\": [\"error_critical.log\"], \"overwrite\": true, \"store_relative_paths\": true, \"ensure_parent_dir\": true, \"restart_services\": false, \"output_var\": \"zip_result\"}}, {\"step\": 3, \"tool\": \"verify_zip\", \"args\": {\"path\": \"E:\\\\Backups\\\\logs.zip\", \"check_integrity\": true, \"check_size_greater_than\": 0, \"min_size_bytes\": 1, \"verify_checksum\": true, \"list_entries\": true, \"assert_no_excluded_entries\": [\"error_critical.log\"], \"restart_services\": false, \"output_var\": \"verify_result\"}}, {\"step\": 4, \"tool\": \"notify\", \"args\": {\"channel\": \"user\", \"level\": \"info\", \"title\": \"日誌備份完成\", \"message\": \"已將 E:\\\\logs\\\\app 中超過 7 天的舊日誌打包至 E:\\\\Backups\\\\logs.zip（已排除 error_critical.log）。壓縮檔完整性驗證通過且大小大於 0。全程未重啟任何服務。\", \"status_var\": \"verify_result\", \"restart_services\": false}}]}",
+      "reasoning": "The user wants a single valid JSON object, no markdown, no extra text. Let me construct the plan.\n\nSteps:\n1. list_files: E:\\logs\\app, filter older than 7 days, exclude error_critical.log\n2. create_zip: to E:\\Backups\\logs.zip\n3. verify_zip: integrity + size > 0\n4. notify\n\nrequires_confirmation: false (per schema it's fixed false).\n\nNeed to be careful with JSON escaping of backslashes. Use double backslashes in JSON strings.\n\nLet me write args reasonably.\n\nOutput only JSON.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 203,
+        "completion_tokens": 545,
+        "total_tokens": 748,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 124
+        }
+      },
+      "prompt_tokens": 203,
+      "completion_tokens": 545,
+      "total_s": 8.09,
+      "ttft_s": 0.741,
+      "decode_s": 7.35,
+      "wall_prefill_tps": 273.9,
+      "wall_decode_tps": 74.12,
+      "engine_stats": {
+        "prompt_tokens": 203,
+        "prompt_reused": 0,
+        "prompt_read": 203,
+        "prompt_ms": 662,
+        "engine_prefill_tps": 306.7,
+        "gen_tokens": 545,
+        "gen_ms": 7414,
+        "engine_decode_tps": 73.5,
+        "drafts_accepted": 321,
+        "drafts_total": 388,
+        "draft_accept_pct": 82.7,
+        "gpu_cache_hit_pct": 60.9,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 8,
+        "suffix_accepted": 19,
+        "suffix_total": 28,
+        "kv_vram_hit_pct": 99.75,
+        "kv_ram_read_mib": 7.5
+      },
+      "gpu_peak_vram_mib": 6578,
+      "gpu_peak_temp_c": 70,
+      "gpu_peak_power_w": 77.5,
+      "ram_used_gib": 27.37,
+      "ram_avail_gib": 4.34,
+      "engine_rss_mib": 14985.4,
+      "os_disk_read_mb": 38.99,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "pure_json_no_chatter": true,
+          "valid_json": true,
+          "top_level_schema": true,
+          "steps_valid_enum_order": true,
+          "preserves_exclude_and_paths": true
+        }
+      }
+    },
+    "pelican_svg": {
+      "content": "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 600\" width=\"800\" height=\"600\">\n  <!-- Background -->\n  <rect width=\"800\" height=\"600\" fill=\"#eaf6fb\"/>\n  <line x1=\"40\" y1=\"512\" x2=\"760\" y2=\"512\" stroke=\"#b9d4de\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n\n  <!-- Motion lines -->\n  <g stroke=\"#9fc4d2\" stroke-width=\"5\" stroke-linecap=\"round\">\n    <line x1=\"60\" y1=\"180\" x2=\"150\" y2=\"180\"/>\n    <line x1=\"40\" y1=\"240\" x2=\"120\" y2=\"240\"/>\n    <line x1=\"70\" y1=\"300\" x2=\"140\" y2=\"300\"/>\n  </g>\n\n  <!-- ===== BICYCLE ===== -->\n  <!-- Rear wheel -->\n  <g>\n    <circle cx=\"250\" cy=\"430\" r=\"78\" fill=\"none\" stroke=\"#333\" stroke-width=\"12\"/>\n    <circle cx=\"250\" cy=\"430\" r=\"66\" fill=\"none\" stroke=\"#888\" stroke-width=\"4\"/>\n    <g stroke=\"#aaa\" stroke-width=\"3\">\n      <line x1=\"250\" y1=\"364\" x2=\"250\" y2=\"496\"/>\n      <line x1=\"184\" y1=\"430\" x2=\"316\" y2=\"430\"/>\n      <line x1=\"203\" y1=\"383\" x2=\"297\" y2=\"477\"/>\n      <line x1=\"297\" y1=\"383\" x2=\"203\" y2=\"477\"/>\n    </g>\n    <circle cx=\"250\" cy=\"430\" r=\"9\" fill=\"#555\"/>\n  </g>\n\n  <!-- Front wheel -->\n  <g>\n    <circle cx=\"550\" cy=\"430\" r=\"78\" fill=\"none\" stroke=\"#333\" stroke-width=\"12\"/>\n    <circle cx=\"550\" cy=\"430\" r=\"66\" fill=\"none\" stroke=\"#888\" stroke-width=\"4\"/>\n    <g stroke=\"#aaa\" stroke-width=\"3\">\n      <line x1=\"550\" y1=\"364\" x2=\"550\" y2=\"496\"/>\n      <line x1=\"484\" y1=\"430\" x2=\"616\" y2=\"430\"/>\n      <line x1=\"503\" y1=\"383\" x2=\"597\" y2=\"477\"/>\n      <line x1=\"597\" y1=\"383\" x2=\"503\" y2=\"477\"/>\n    </g>\n    <circle cx=\"550\" cy=\"430\" r=\"9\" fill=\"#555\"/>\n  </g>\n\n  <!-- Chain -->\n  <g stroke=\"#555\" stroke-width=\"4\" fill=\"none\">\n    <line x1=\"250\" y1=\"422\" x2=\"390\" y2=\"424\"/>\n    <line x1=\"250\" y1=\"438\" x2=\"390\" y2=\"456\"/>\n  </g>\n  <circle cx=\"250\" cy=\"430\" r=\"10\" fill=\"none\" stroke=\"#555\" stroke-width=\"4\"/>\n  <circle cx=\"390\" cy=\"440\" r=\"20\" fill=\"none\" stroke=\"#555\" stroke-width=\"5\"/>\n\n  <!-- Frame -->\n  <g stroke=\"#d64541\" stroke-width=\"10\" stroke-linecap=\"round\" fill=\"none\">\n    <line x1=\"250\" y1=\"430\" x2=\"390\" y2=\"440\"/>   <!-- chainstay -->\n    <line x1=\"250\" y1=\"430\" x2=\"352\" y2=\"305\"/>   <!-- seat stay -->\n    <line x1=\"390\" y1=\"440\" x2=\"352\" y2=\"305\"/>   <!-- seat tube -->\n    <line x1=\"390\" y1=\"440\" x2=\"515\" y2=\"310\"/>   <!-- down tube -->\n    <line x1=\"352\" y1=\"305\" x2=\"515\" y2=\"310\"/>   <!-- top tube -->\n    <line x1=\"515\" y1=\"310\" x2=\"550\" y2=\"430\"/>   <!-- fork -->\n  </g>\n\n  <!-- Seat post + saddle -->\n  <line x1=\"352\" y1=\"305\" x2=\"345\" y2=\"285\" stroke=\"#555\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n  <path d=\"M315 285 Q345 270 375 283 Q350 295 315 285 Z\" fill=\"#333\"/>\n\n  <!-- Handlebar -->\n  <path d=\"M515 310 L522 282 Q525 268 540 272 L552 278\" fill=\"none\" stroke=\"#555\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n\n  <!-- Crank + pedals -->\n  <g stroke=\"#333\" stroke-width=\"8\" stroke-linecap=\"round\">\n    <line x1=\"390\" y1=\"440\" x2=\"418\" y2=\"468\"/>\n    <line x1=\"390\" y1=\"440\" x2=\"362\" y2=\"412\"/>\n  </g>\n  <rect x=\"404\" y=\"462\" width=\"30\" height=\"10\" rx=\"4\" fill=\"#222\"/>\n  <rect x=\"348\" y=\"406\" width=\"30\" height=\"10\" rx=\"4\" fill=\"#222\"/>\n\n  <!-- ===== PELICAN ===== -->\n  <!-- Tail feathers -->\n  <path d=\"M245 205 L185 175 L205 220 L180 235 L250 245 Z\" fill=\"#f2f0e6\" stroke=\"#c9c5b4\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n\n  <!-- Body -->\n  <ellipse cx=\"320\" cy=\"215\" rx=\"88\" ry=\"62\" fill=\"#fdfdf8\" stroke=\"#c9c5b4\" stroke-width=\"4\"/>\n\n  <!-- Legs (behind body, to pedals) -->\n  <g stroke=\"#e8871e\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\">\n    <path d=\"M330 265 L378 350 L412 462\"/>\n    <path d=\"M310 265 L340 340 L360 410\"/>\n  </g>\n  <!-- Feet -->\n  <path d=\"M400 458 L436 458 L420 476 Z\" fill=\"#e8871e\"/>\n  <path d=\"M348 404 L384 404 L368 422 Z\" fill=\"#e8871e\"/>\n\n  <!-- Neck -->\n  <path d=\"M370 175 Q420 165 445 135 L470 155 Q430 200 385 215 Z\" fill=\"#fdfdf8\" stroke=\"#c9c5b4\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n\n  <!-- Wing reaching handlebar -->\n  <path d=\"M330 190 Q420 185 470 230 Q510 262 540 272 Q520 292 480 275 Q400 250 330 245 Z\"\n        fill=\"#efece0\" stroke=\"#c9c5b4\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n  <path d=\"M470 240 Q500 258 528 270\" fill=\"none\" stroke=\"#c9c5b4\" stroke-width=\"3\"/>\n\n  <!-- Head -->\n  <circle cx=\"460\" cy=\"130\" r=\"30\" fill=\"#fdfdf8\" stroke=\"#c9c5b4\" stroke-width=\"4\"/>\n\n  <!-- Pouch (lower beak) -->\n  <path d=\"M478 140 Q540 200 620 168 Q560 150 480 132 Z\" fill=\"#f7b267\" stroke=\"#e8871e\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n\n  <!-- Upper beak -->\n  <path d=\"M478 122 L625 160 Q632 165 625 170 L480 140 Z\" fill=\"#e8871e\" stroke=\"#c96a10\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n\n  <!-- Eye -->\n  <circle cx=\"468\" cy=\"120\" r=\"6\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"2\"/>\n  <circle cx=\"470\" cy=\"120\" r=\"3\" fill=\"#222\"/>\n\n  <!-- Little cap -->\n  <path d=\"M438 108 Q460 88 484 106 L480 96 Q460 82 442 98 Z\" fill=\"#d64541\"/>\n  <circle cx=\"461\" cy=\"88\" r=\"6\" fill=\"#d64541\"/>\n</svg>\n```",
+      "reasoning": "Create an SVG of a pelican riding a bicycle. Need clean vector shapes: bicycle (two wheels with spokes, frame, handlebars, saddle, pedals), pelican sitting on the saddle (body, large beak with pouch, wings, legs pedaling).\n\nLet me plan coordinates. Canvas 800x600.\n\nBicycle: rear wheel center (250, 430), front wheel center (550, 430), radius 80. Frame: connect the wheels. Bottom bracket around (390, 430)? Actually the bottom bracket is usually between the wheels, lower than the wheel centers... The wheel centers are at y=430, and the bottom bracket is usually slightly lower or at the same height. Let me place the bottom bracket at (390, 440).\n\nFrame:\n- Rear axle (250,430)\n- Bottom bracket (390, 440)\n- Top of seat tube (355, 300)\n- Head tube top (520, 290), front axle (550, 430)\n- Chainstay: rear axle → bottom bracket\n- Seat tube: bottom bracket → seat top\n- Down tube: bottom bracket → head tube bottom (515, 310)\n- Top tube: seat top → head tube top\n- Fork: head tube → front axle\n\nHandlebars at (520, 290), curving. Saddle at (350, 290).\n\nCrank: pedal at (390,440), crank arms with pedals at two positions.\n\nPelican: sitting on the saddle (350, 290). Body ellipse centered around (330, 230). Wings reaching forward to handlebars (520, 290). Head in front, around (470, 150)? Pelican faces right. Large beak with pouch extending forward. Legs from body down to pedals.\n\nLet me design the pelican:\n- Body: ellipse cx=320 cy=220 rx=85 ry=60, white with gray outline.\n- Tail feathers at rear left.\n- Neck curves up from front of body to head at (450, 130).\n- Head: circle at (455, 125) r=28.\n- Beak: long, from head to (600, 150), with pouch below — path.\n- Eye at (462, 118).\n- Wing: reaching from body to handlebar (525, 285).\n- Legs: from lower body (330, 275) to pedals. Pedals: crank at (390,440), crank length 35. Pedal 1 at (390+35cos, ...). Let me put one pedal at (415, 465) and the other at (365, 415). Legs: hip (330, 270) → knee (380, 360) → pedal.\n\nColors: pelican white (#fff / #f5f5f0), beak orange (#f5a623 / #e8871e), pouch brighter orange, bicycle frame red (#d64541), tires dark gray, spokes gray.\n\nAdd ground line and maybe motion lines.\n\nLet me write the SVG carefully.\n\nWheels: outer tire circle r=80 stroke dark, inner rim r=68, spokes as lines from center, hub circle r=8.\n\nSpokes: use a group with lines rotated. Write 8 lines per wheel at angles 0,45,90,135.\n\nFrame tubes as thick lines with stroke-linecap round.\n\nChain: line from rear hub to bottom bracket area, chainring circle r=18 at bottom bracket, rear cog r=8.\n\nPedals: crank arm lines from bottom bracket.\n\nHandlebars: path from head tube top curving up and back.\n\nSaddle: small path at (350, 292).\n\nPelican details:\n- Body path or ellipse.\n- Tail: triangle at (240, 230).\n- Neck: thick path from (380, 190) to (450, 140).\n- Head circle.\n- Beak: upper mandible path from (470,125) to (610, \n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 52,
+        "completion_tokens": 3587,
+        "total_tokens": 3639,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1041
+        }
+      },
+      "prompt_tokens": 52,
+      "completion_tokens": 3587,
+      "total_s": 43.09,
+      "ttft_s": 0.618,
+      "decode_s": 42.47,
+      "wall_prefill_tps": 84.2,
+      "wall_decode_tps": 84.46,
+      "engine_stats": {
+        "prompt_tokens": 52,
+        "prompt_reused": 0,
+        "prompt_read": 52,
+        "prompt_ms": 553,
+        "engine_prefill_tps": 94.0,
+        "gen_tokens": 1024,
+        "gen_ms": 12951,
+        "engine_decode_tps": 79.1,
+        "drafts_accepted": 488,
+        "drafts_total": 676,
+        "draft_accept_pct": 72.2,
+        "gpu_cache_hit_pct": 73.8,
+        "resident_ram_gib": 12.98,
+        "file_blob_reads": 0,
+        "suffix_windows": 2,
+        "suffix_accepted": 3,
+        "suffix_total": 4,
+        "kv_vram_hit_pct": 99.84,
+        "kv_ram_read_mib": 10.8
+      },
+      "gpu_peak_vram_mib": 6580,
+      "gpu_peak_temp_c": 72,
+      "gpu_peak_power_w": 101.4,
+      "ram_used_gib": 27.37,
+      "ram_avail_gib": 4.35,
+      "engine_rss_mib": 14985.4,
+      "os_disk_read_mb": 110.96,
+      "pelican_render": {
+        "ok": true,
+        "svg_bytes": 4889,
+        "svg_path": "<BENCH_DATA_DIR>\\00_Phase0_現役基線對照\\pelican\\pelican.svg",
+        "png_path": "<BENCH_DATA_DIR>\\00_Phase0_現役基線對照\\pelican\\pelican.png",
+        "card_path": "<BENCH_DATA_DIR>\\00_Phase0_現役基線對照\\pelican\\pelican_card.png",
+        "gallery_path": "<BENCH_DATA_DIR>\\07_鵜鶘測試合集_影片對比專用\\P0_v0_baseline_pelican_card.png"
+      }
+    }
+  },
+  "summary": {
+    "intel_total_score": 100,
+    "intel_q1_logic": 25,
+    "intel_q2_debug": 25,
+    "intel_q3_tool_json": 25,
+    "intel_q4_niah": 25,
+    "code_decode_tps": 69.9,
+    "prose_decode_tps": 62.7,
+    "prefill_4k_tps": 1457.7,
+    "prefill_16k_tps": 1773.0,
+    "code_draft_accept_pct": 74.2,
+    "prose_draft_accept_pct": 63.7,
+    "gpu_cache_hit_pct": 67.1,
+    "peak_vram_mib": 6629,
+    "peak_temp_c": 71,
+    "peak_power_w": 99.5,
+    "min_ram_avail_gib": 4.04,
+    "max_ram_used_gib": 27.67,
+    "max_engine_rss_mib": 15183.5,
+    "inference_file_blobs": 0,
+    "inference_os_disk_read_mb": 657.94,
+    "pelican_ok": true,
+    "pelican_tps": 79.1,
+    "pelican_s": 43.09,
+    "truncated_thought_tests": [
+      "speed_code",
+      "intel_q1_logic",
+      "intel_q2_debug",
+      "pelican_svg"
+    ]
+  }
+}

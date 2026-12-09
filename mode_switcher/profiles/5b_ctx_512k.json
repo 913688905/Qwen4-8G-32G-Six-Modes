@@ -1,0 +1,63 @@
+{
+  "exe": "<STRATA_ENGINE_CUDA13_DIR>\\strata.exe",
+  "args": [
+    "--pack", "<MODELS_DIR>\\strata\\packs\\qwen4-35b-a3b-gsq-rco-iq3_xxs",
+    "--native", "<MODELS_DIR>\\strata\\models\\qwen4-35b-a3b-gsq-iq3\\trunk40-GSQ-RCO-IQ3_XXS.gguf",
+    "--native-dense-gguf", "<MODELS_DIR>\\strata\\models\\qwen4-35b-a3b-gsq-iq3\\trunk40-GSQ-RCO-IQ3_XXS.gguf",
+    "--ple-gguf", "<MODELS_DIR>\\strata\\models\\qwen4-35b-a3b\\Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+    "--expert-profile", "<MODELS_DIR>\\strata\\models\\qwen4-35b-a3b\\expert-profile-40x256.bin",
+    "--expert-cache", "auto",
+    "--prefill", "auto",
+    "--kv", "int8",
+    "--spec", "4",
+    "--conversation-cache-mib", "0",
+    "--pool-affinity", "auto",
+    "--host-core", "sibling",
+    "--adapt-async", "1",
+    "--vram-reserve-mib", "640",
+    "--resident-budget-gib", "11.5",
+    "--kv-resident", "20480",
+    "--max-context", "524288",
+    "--pool-workers", "6",
+    "--suffix-draft", "3",
+    "--prompt-cache", "2"
+  ],
+  "cwd": "<STRATA_TERMINAL_DIR>",
+  "tokenizer": "<MODELS_DIR>\\strata\\packs\\qwen4-35b-a3b-gsq-rco-iq3_xxs\\tokenizer",
+  "model_name": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+  "arch": "qwen4exp_q4_lite",
+  "log": "<STRATA_LOG_DIR>\\mode_5b_ctx_512k.engine.log",
+  "lib_dirs": [
+    "<STRATA_ENGINE_CUDA13_DIR>"
+  ],
+  "port": 8080,
+  "host": "127.0.0.1",
+  "open_browser": false,
+  "drafting": "off",
+  "effort": "low",
+  "thinking": "on",
+  "qwen4_mtp": "<MODELS_DIR>\\strata\\models\\qwen4-35b-a3b\\mtp-rt-q2-vocab-1207",
+  "qwen4_mtp_mode": "on",
+  "qwen4_mtp_spec": 4,
+  "gpu": 0,
+  "gpus_asked": true,
+  "shape_title": "Qwen4-35B-A3B [5b_ctx_512k]",
+  "env": {
+    "STRATA_KV_GROW": "0",
+    "STRATA_RAM_KEEP_GIB": "1.5",
+    "STRATA_RESIDENT_HEADROOM_GIB": "1.5",
+    "STRATA_RESIDENT_PIN": "0"
+  },
+  "lazy_load": true,
+  "idle_unload_s": 300,
+  "fit_max_tokens": true,
+  "codex_compaction_cache": true,
+  "user_defaults": {
+    "lazy_load": true,
+    "idle_unload_s": 300,
+    "fit_max_tokens": true,
+    "codex_compaction_cache": true
+  },
+  "backend": "cuda",
+  "engine_silence_s": 900
+}

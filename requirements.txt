@@ -1,0 +1,9 @@
+# Qwen4-RTX5060-OpenSource-Release Python Dependencies
+#
+# Note:
+# - `mode_switcher/qwen4_mode_switcher.py` and `mcp_bridge/server.py` have ZERO third-party dependencies (pure Python 3 stdlib).
+# - The packages below are ONLY needed if you want to run `bench_suite/` reproduction scripts or regenerate charts.
+
+psutil>=5.9.0
+matplotlib>=3.8.0
+pillow>=10.0.0

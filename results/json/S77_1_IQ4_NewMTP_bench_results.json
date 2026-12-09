@@ -1,0 +1,519 @@
+{
+  "meta": {
+    "run_id": "S77_1_IQ4_NewMTP",
+    "title": "UD-IQ4_XS 128K | 0.1.77 + 1207 New Q2 MTP (res 20K, w6, resv 448) [vs E2B]",
+    "timestamp": "2026-12-08 19:05:21",
+    "engine_label": "Strata 0.1.77 (0.2.29)",
+    "quant_label": "UD-IQ4_XS",
+    "draft_label": "1207 MTP Q2 + 106K",
+    "context_label": "128K (resident20k)",
+    "kv_label": "int8",
+    "cold_load_s": 20.15,
+    "base_url": "http://127.0.0.1:18080",
+    "model": "qwen4-35b-a3b-ud-iq4_xs"
+  },
+  "startup": {
+    "engine_version": "0.1.77",
+    "gpu_expert_slots": 1465,
+    "gpu_expert_cache_gib": 2.32,
+    "kv_mode": "streaming",
+    "kv_resident_cells": 20480,
+    "kv_max_cells": 131072,
+    "kv_ram_gib": 1.29,
+    "resident_ram_gib": 16.02,
+    "vram_free_after_load_mib": 546,
+    "mtp_vram_mib": 328,
+    "pool_workers": 6
+  },
+  "tests": {
+    "warmup": {
+      "content": "我已就緒，隨時可以協助你處理 Python 相關的任務。以下是你要求的函數：\n\n```python\ndef add(a: int, b: int) -> int:\n    return a + b\n```",
+      "reasoning": "The user asks (in Chinese): \"Confirm you're ready in two sentences, and output the Python function def add(a: int, b: int) -> int: return a + b\"\n\nSo I should give two sentences confirming readiness, then output the Python function.\n\nLet me write it properly formatted.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 54,
+        "completion_tokens": 110,
+        "total_tokens": 164,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 64
+        }
+      },
+      "prompt_tokens": 54,
+      "completion_tokens": 110,
+      "total_s": 1.96,
+      "ttft_s": 0.557,
+      "decode_s": 1.41,
+      "wall_prefill_tps": 96.9,
+      "wall_decode_tps": 78.18,
+      "engine_stats": {
+        "prompt_tokens": 54,
+        "prompt_reused": 0,
+        "prompt_read": 54,
+        "prompt_ms": 476,
+        "engine_prefill_tps": 113.3,
+        "gen_tokens": 110,
+        "gen_ms": 1469,
+        "engine_decode_tps": 74.9,
+        "drafts_accepted": 68,
+        "drafts_total": 109,
+        "draft_accept_pct": 62.4,
+        "gpu_cache_hit_pct": 33.9,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 7,
+        "suffix_accepted": 16,
+        "suffix_total": 23,
+        "kv_vram_hit_pct": 99.01,
+        "kv_ram_read_mib": 1.7
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 56,
+      "gpu_peak_power_w": 62.4,
+      "ram_used_gib": 27.48,
+      "ram_avail_gib": 4.24,
+      "engine_rss_mib": 17454.7,
+      "os_disk_read_mb": 10.22
+    },
+    "speed_code": {
+      "content": "以下是一個單一檔案即可完成、可直接 `python async_utils.py` 執行的模組（Python 3.11）。\n\n```python\n\"\"\"\nasync_utils.py\n==============\n\n兩個可直接使用的非同步工具：\n\n1. ``AsyncRateLimiter``  —— 令牌桶（token bucket）限流器\n   * 支援 ``rate``（每秒補充令牌數）、``burst``（桶容量）\n   * ``await limiter.acquire()`` / ``async with limiter:``\n   * 非阻塞 ``try_acquire()``、可帶 ``timeout``、可統計剩餘令牌\n\n2. ``AsyncTTLLRUCache``  —— TTL 過期 + LRU 淘汰的非同步快取\n   * 以 ``OrderedDict`` 維護 LRU 順序，``asyncio.Lock`` 保證協程安全\n   * 每筆項目可各自指定 TTL，``get`` / ``set`` / ``delete`` / ``stats``\n   * 附 ``get_or_set``（同 key 只允許一個載入協程，避免快取击穿）\n\n需求：Python 3.11+（``asyncio.Lock`` 於 3.10 起已不需綁定 event loop）\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass\nfrom types import TracebackType\nfrom typing import (\n    Any,\n    Awaitable,\n    Callable,\n    Generic,\n    Hashable,\n    Iterator,\n    Mapping,\n    TypeVar,\n)\n\n__all__ = [\"AsyncRateLimiter\", \"AsyncTTLLRUCache\", \"CacheStats\"]\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n__all__ += [\"K\", \"V\"]\n\n\n# --------------------------------------------------------------------------- #\n# 1. 令牌桶限流器\n# --------------------------------------------------------------------------- #\nclass AsyncRateLimiter:\n    \"\"\"非同步令牌桶限流器。\n\n    Args:\n        rate: 每秒補充的令牌數（tokens / second），必須 > 0。\n        burst: 桶容量，即允許的最大瞬時突發量，必須 >= 1。\n        monotonic: 計時函式（可注入以便測試",
+      "reasoning": "The user wants a complete Python 3.11 module with two async utility classes, type hints, and a verification example. Let me write it carefully.\n\nAsyncRateLimiter: token bucket with rate (tokens/sec), burst (capacity), async acquire(), context manager (async with).\n\nAsyncTTLLRUCache: TTL + LRU, OrderedDict, asyncio.Lock, get/set/stats.\n\nLet me write good code.\n\nToken bucket: tokens = min(burst, tokens + elapsed*rate). acquire waits until a token available. Use asyncio.Lock + monotonic time, and compute wait time; sleep then consume. Simpler: use a lock, compute deficit, sleep.\n\nImplementation:\n\n```python\nclass AsyncRateLimiter:\n    def __init__(self, rate: float, burst: int = 1) -> None:\n        if rate <= 0: raise ValueError\n        if burst < 1: raise ValueError\n        self.rate = rate\n        self.burst = burst\n        self._tokens = float(burst)\n        self._updated = time.monotonic()\n        self._lock = asyncio.Lock()\n\n    def _refill(self) -> None:\n        now = time.monotonic()\n        elapsed = now - self._updated\n        if elapsed > 0:\n            self._tokens = min(self.burst, self._tokens + elapsed*self.rate)\n            self._updated = now\n\n    def _wait_time(self) -> float:\n        self._refill()\n        if self._tokens >= 1: return 0.0\n        return (1 - self._tokens)/self.rate\n\n    async def acquire(self, tokens: float = 1.0, timeout: float|None=None) -> bool:\n        ...\n```\n\nCareful with lock and sleeping: hold lock while sleeping so ordering is fair-ish. But holding lock during sleep blocks others; that's fine for fairness but reduces throughput. Common approach: hold lock, compute wait, sleep, consume. Let's do that but note it. Actually better: hold lock only for state mutation; use a loop:\n\n```python\nasync def acquire(self, tokens=1.0, timeout=None):\n    loop = asyncio.get_running_loop()\n    deadline = None if timeout is None else loop.time()+timeout\n    while True:\n        async with self._lock:\n            self._refill()\n            if self._tokens >= tokens:\n                self._tokens -= tokens\n                return True\n            wait = (tokens - self._tokens)/self.rate\n        if deadline is not None:\n            remaining = deadline - loop.time()\n            if remaining <= 0: return False\n            wait = min(wait, remaining)\n        await asyncio.sleep(wait)\n```\n\nHmm, but with timeout returning False after consuming nothing — fine. But there's a subtle race: multiple waiters may wake and compete; loop handles it.\n\nAlso `try_acquire` non-blocking, `context manager` async with via `acquire` raising TimeoutError or just awaiting. Provide `__aenter__` returning self and awaiting acquire; if timeout, raise TimeoutError.\n\nAlso stats: available tokens, wait time.\n\nCache:\n\n```python\n@dataclass(frozen=True, slots=True)\nclass CacheStats:\n    hits: int; misses: int; expired: int; evictions: int; sets: int; size: int; maxsize: int\n    @property hit_rate\n```\n\nAsyncTTLLRUCache:\n- __init__(maxsize=128, ttl=60.0, timer=None?) Use time.monotonic.\n- get(key, default=None) -> V | None: async, uses lock, checks expiry, move_to_end, stats.\n- set(key, value, ttl=None)\n- delete, clear, __contains__, __len__, keys(), items(), stats(), peek?\n- Optional `get_or_create`/`get_or_set` with loader and per-key lock to avoid thundering herd? Nice addition but keep moderate. I'll add `get_or_set` with a per-key lock dict — good value. Keep it reasonably simple but correct.\n\nAlso support `ttl` per-entry with absolute expiry time.\n\nLet me write the module with `__all__`, docstrings, and a `__main__` verification block.\n\nNote: asyncio.Lock created in __init__ outside running loop — in Python 3.10+ that's fine (no loop binding since 3.10). Python 3.11 fine.\n\nWrite code:\n\n```python\n\"\"\"async_utils.py — 非同步限流器與 TTL/LRU 快取。\"\"\"\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass, field\nfrom types import TracebackType\nfrom typing import Any, Awaitable, Callable, Generic, Hashable, Mapping, TypeVar\n\n__all__ = [\"AsyncRateLimiter\", \"AsyncTTLLRUCache\", \"CacheStats\"]\n\nK = TypeVar(\"K\", bound=Hashable)\n\n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 145,
+        "completion_tokens": 1600,
+        "total_tokens": 1745,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1105
+        }
+      },
+      "prompt_tokens": 145,
+      "completion_tokens": 1600,
+      "total_s": 15.53,
+      "ttft_s": 0.555,
+      "decode_s": 14.98,
+      "wall_prefill_tps": 261.1,
+      "wall_decode_tps": 106.84,
+      "engine_stats": {
+        "prompt_tokens": 145,
+        "prompt_reused": 0,
+        "prompt_read": 145,
+        "prompt_ms": 499,
+        "engine_prefill_tps": 290.3,
+        "gen_tokens": 1088,
+        "gen_ms": 10059,
+        "engine_decode_tps": 108.2,
+        "drafts_accepted": 655,
+        "drafts_total": 886,
+        "draft_accept_pct": 73.9,
+        "gpu_cache_hit_pct": 66.0,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 5,
+        "suffix_accepted": 6,
+        "suffix_total": 24,
+        "kv_vram_hit_pct": 99.87,
+        "kv_ram_read_mib": 12.4
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 65,
+      "gpu_peak_power_w": 97.4,
+      "ram_used_gib": 27.39,
+      "ram_avail_gib": 4.33,
+      "engine_rss_mib": 17510.6,
+      "os_disk_read_mb": 104.72
+    },
+    "speed_prose": {
+      "content": "風從鐘樓的裂縫裡灌進來，像一群飢餓的白狼。\n\n艾文跪在銅瓦積雪上，膝蓋早已經沒有知覺。海拔兩百尺的高處，雪不是落下的，是橫著刮過的——每一片都帶著細小的鋸齒，割過他通紅的顴骨，鑽進領口，又在他肋骨間結成小小的冰針。他不敢站起來。站起來會晃，而此刻他需要的是絕對的靜。\n\n掌心里躺著星輝懷錶。\n\n那是一枚比掌心更小的黃銅圆盘，邊緣鏨著二十七道細紋，中央嵌著一枚拇指大的水晶。水晶裡關著一點光——不是反射，是囚禁。它像被凍在琥珀裡的萤火，緩慢地、固執地旋转，投出的光暈在艾文凍僵的指腹上留下一層薄薄的銀藍。今夜子時，這一點光必須與天穹上「織女星軌」完全同頻，否則它將永遠熄滅，成為一塊昂貴的死metal。\n\n**倒數三分鐘。**\n\n他咬開手套。指尖裸露在風裡的瞬間，痛得像被浸進鹽水。他從腰間皮囊抽出校準鑰——一細長的黑鋼針，針尾纏著三圈水銀絲。左手托穩懷錶，右手將鋼針探入側面第七號齒孔。\n\n「喀。」\n\n第一聲。細，脆，像咬碎一枚杏仁。三號行星輪向左偏了半度，銀藍光暈抖了一下。\n\n「喀、喀、喀。」\n\n第二聲、第三聲連著來。齒輪咬合的震動順著鋼針爬進他的腕骨，與他自己的心跳疊在一起，分不清哪個更快。雪落在他睫毛上，積成白色的霜，视野邊緣開始模糊。他眨掉。不能眨。\n\n**倒數兩分鐘。**\n\n水晶裡的光忽然暗了一格。\n\n他心口一沉——結霜了。表鏡外緣凝了一層幾乎看不見的白霧，正一寸寸向中心蔓延。他低頭，張口，朝那層霧噴出一口灼熱的白汽。霧化了半圈，又結回來。第二次。第三次。霧氣退到表盤邊緣，像退潮，露出底下更深、更冷、更藍的光。\n\n**倒數一分鐘。**\n\n腳下深處傳來一聲悶響——大鐘的錘舌在鐘腔裡試音，整座鐘樓像活物般震了一下，積雪從瓦上滑落，砸在他背上，冰屑四濺。他閉了閉眼，讓那陣震動從骨頭裡穿過去。\n\n**倒數三十秒。**\n\n钢针探入第十二号齿孔。他忽然明白，最後一步不是轉，是停——必須在兩枚齒輪的咬合聲完全重合的那一瞬，鬆手。\n\n他轉。听。\n\n「喀——喀——」\n\n两个声音在风里追赶，越来越快，越来越近——\n\n重合。\n\n他松开手指。\n\n**当——**\n\n子时的第一声钟撞上来，白色的世界被震成一片嗡鸣。而在他掌心，星輝懷錶骤然亮起，光从水晶里涌出来，穿过二十七道细纹，在他冻裂的指缝间流成一张细密的银网。风停了半拍。雪停在半空。整座钟楼的铜锈、冰霜、缆绳，都被这一层光镀成了薄薄的星屑。\n\n艾文跪在雪里，大口喘着白气，睫毛结霜，笑得像个傻子。\n\n怀錶在他掌中，稳稳地、稳稳地，走了第一格。",
+      "reasoning": "The task: write a Chinese fantasy scene, ~750-900 characters (Chinese characters presumably), detailed imagery, young alchemist at top of bell tower in blizzard, calibrating \"Starlight Pocket Watch\" in last three minutes before midnight bell. Focus on light/shadow, metallic gear sounds, wind-snow texture, tense rhythm.\n\nLet me write with rich sensory prose. Aim ~850 characters.\n\nLet me draft.\n\nStructure: countdown markers — three minutes, two minutes, one minute, ten seconds. Snow, cold, brass gears, starlight trapped in crystal, the need to align three star-orbits. Failure consequences maybe. End with bell tolling and watch completing.\n\nWrite ~850 字. Let me compose carefully with vivid imagery.\n\nDraft:\n\n「風從鐘樓的裂縫裡灌進來，像一群飢餓的白狼。」\n\nI'll write in paragraphs with time markers.\n\nCount roughly. I'll write about 8-9 paragraphs of ~100 chars each.\n\nLet me write.\n\nParagraph 1: setting, cold, snow, tower top, wind. ~110\nParagraph 2: the watch in his palm, description, starlight. ~110\nParagraph 3: two minutes left, hands frozen, tools. ~110\nParagraph 4: first gear calibrated, sound. ~110\nParagraph 5: complication — snow on the crystal, star dims; he must remove gloves / use breath / melt. ~110\nParagraph 6: one minute, bell rope, the great bell below stirring. ~100\nParagraph 7: ten seconds, final alignment, mercury/silver thread. ~110\nParagraph 8: midnight, bell rings, watch blazes, resonance. ~120\nParagraph 9: closing image, dawn not yet, snow stops? smile. ~80\n\nTotal ~950, trim a bit. Fine, target 750-900. I'll keep it tight.\n\nWrite it well.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 106,
+        "completion_tokens": 1257,
+        "total_tokens": 1363,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 444
+        }
+      },
+      "prompt_tokens": 106,
+      "completion_tokens": 1257,
+      "total_s": 14.62,
+      "ttft_s": 0.57,
+      "decode_s": 14.05,
+      "wall_prefill_tps": 185.9,
+      "wall_decode_tps": 89.45,
+      "engine_stats": {
+        "prompt_tokens": 106,
+        "prompt_reused": 0,
+        "prompt_read": 106,
+        "prompt_ms": 498,
+        "engine_prefill_tps": 212.9,
+        "gen_tokens": 1257,
+        "gen_ms": 14109,
+        "engine_decode_tps": 89.1,
+        "drafts_accepted": 522,
+        "drafts_total": 1165,
+        "draft_accept_pct": 44.8,
+        "gpu_cache_hit_pct": 76.0,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 16,
+        "suffix_accepted": 21,
+        "suffix_total": 63,
+        "kv_vram_hit_pct": 99.9,
+        "kv_ram_read_mib": 13.7
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 70,
+      "gpu_peak_power_w": 112.0,
+      "ram_used_gib": 27.49,
+      "ram_avail_gib": 4.22,
+      "engine_rss_mib": 17690.8,
+      "os_disk_read_mb": 128.97
+    },
+    "prefill_4k": {
+      "content": "紅寶石備用發條的出廠編號為「RB-8942-K」，存放於北翼藏書閣第三層暗格。",
+      "reasoning": "The answer is in the special memo: RB-8942-K, stored in 北翼藏書閣第三層暗格.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 5324,
+        "completion_tokens": 64,
+        "total_tokens": 5388,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 30
+        }
+      },
+      "prompt_tokens": 5324,
+      "completion_tokens": 64,
+      "total_s": 3.88,
+      "ttft_s": 3.226,
+      "decode_s": 0.65,
+      "wall_prefill_tps": 1650.3,
+      "wall_decode_tps": 98.47,
+      "engine_stats": {
+        "prompt_tokens": 5324,
+        "prompt_reused": 0,
+        "prompt_read": 5324,
+        "prompt_ms": 3126,
+        "engine_prefill_tps": 1703.3,
+        "gen_tokens": 64,
+        "gen_ms": 737,
+        "engine_decode_tps": 86.8,
+        "drafts_accepted": 42,
+        "drafts_total": 55,
+        "draft_accept_pct": 76.4,
+        "gpu_cache_hit_pct": 41.7,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 9,
+        "suffix_accepted": 14,
+        "suffix_total": 23,
+        "kv_vram_hit_pct": 96.93,
+        "kv_ram_read_mib": 50.8
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 64,
+      "gpu_peak_power_w": 71.3,
+      "ram_used_gib": 27.65,
+      "ram_avail_gib": 4.07,
+      "engine_rss_mib": 17841.4,
+      "os_disk_read_mb": 57.27
+    },
+    "prefill_16k_q4_niah": {
+      "content": "## 一、銀鑰匙的實際保管人\n\n依【密件補錄・第一節｜舊曆 417 年秋分夜交接實錄】所載：\n\n> 第七層密庫的銀鑰匙**實際上已由院長親手交予「林硯書」秘密保管**，而非對外公告所宣稱的守塔長「顧承安」。\n\n**答案：林硯書。**（顧承安僅為對外公告上的名義保管人，并未實際持有。）\n\n---\n\n## 二、啟動秘銀星盤的正確密碼\n\n**計算規則**（出自【工藝手札・第三章｜秘銀星盤啟動規範與砝碼清單】）：\n（秋分夜鐘聲敲響次數 × 密庫石門星紋數）＋ 青銅砝碼克數\n\n**三個數據來源：**\n\n| 數據 | 數值 | 出處 |\n|---|---|---|\n| 主鐘敲響次數 | 11 次 | 密件補錄・第一節（417 年秋分夜交接實錄） |\n| 密庫石門星紋數 | 7 枚 | 密件補錄・第一節（417 年秋分夜交接實錄） |\n| 青銅砝碼標準重量 | 43 克 | 工藝手札・第三章（校準室第三章） |\n\n**完整算式：**\n\n> （11 × 7）＋ 43 ＝ 77 ＋ 43 ＝ **120**\n\n**正確密碼為 120。**\n\n---\n\n## 三、顧承安說詞與檔案前文的兩處矛盾\n\n【審訊筆錄・第九章】中顧承安聲稱：「銀鑰匙一直由我本人隨身保管……並輸入密碼 118 成功啟動了秘銀星盤。」\n\n**矛盾一：保管人身分不符**\n顧承安自稱銀鑰匙「一直由我本人隨身保管」，但密件補錄・第一節已經內閣密檔確認，該銀鑰匙當夜是由**院長親手交予林硯書**秘密保管，顧承安只是對外公告上的名義人。其「隨身保管」之說與密檔直接衝突。\n\n**矛盾二：密碼數值錯誤，且不可能「成功啟動」**\n顧承安宣稱輸入的密碼是 **118**，但依工藝手札第三章的規則計算，正確密碼應為 **11 × 7 + 43 = 120**，兩者相差 2。更關鍵的是，第三章明文記載「凡密碼誤差哪怕 1 個數字，星盤齒輪皆會立即鎖死」——既然 118 與 120 有數字差異，星盤根本不可能被成功啟動。故其「成功啟動秘銀星盤」的說法在機制上亦不成立。\n\n---\n\n**附註：** 卷宗編號 #1013 至 #4129 的各筆輪值日誌（氣溫、濕度、燈油消耗、器物盤點等）均屬例行紀錄，與上述三問無關，且不影響密件補錄與工藝手札所載之事實認定。",
+      "reasoning": "The user asks three questions based on the archive. Key facts:\n\n- 密件補錄・第一節: 銀鑰匙實際由院長親手交予「林硯書」秘密保管，而非守塔長顧承安。當夜主鐘敲響 11 次，密庫石門刻有 7 枚星紋。\n- 工藝手札・第三章: 青銅砝碼標準重量 43 克。密碼 = (鐘聲次數 × 星紋數) + 砝碼克數 = 11 × 7 + 43 = 77 + 43 = 120.\n- 顧承安口供: 說銀鑰匙一直由他保管（矛盾1：與密件補錄矛盾，實際是林硯書）；說輸入密碼 118（矛盾2：正確應為 120，且若密碼誤差 1 個數字星盤齒輪鎖死，118 不可能成功啟動）。\n\nAlso note the 卷宗 records are noise/distractors. Answer concisely with the three data sources.\n\nLet me write the answer in Traditional Chinese.\n\nAlso could mention that 118 vs 120 differ by 2, and per the rule any error would lock the gears, so his claim of successfully starting the star disc is impossible.\n\nI'll present clearly.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 20414,
+        "completion_tokens": 1043,
+        "total_tokens": 21457,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 310
+        }
+      },
+      "prompt_tokens": 20414,
+      "completion_tokens": 1043,
+      "total_s": 19.71,
+      "ttft_s": 9.041,
+      "decode_s": 10.67,
+      "wall_prefill_tps": 2257.9,
+      "wall_decode_tps": 97.74,
+      "engine_stats": {
+        "prompt_tokens": 20414,
+        "prompt_reused": 0,
+        "prompt_read": 20414,
+        "prompt_ms": 8919,
+        "engine_prefill_tps": 2288.8,
+        "gen_tokens": 1043,
+        "gen_ms": 10769,
+        "engine_decode_tps": 96.8,
+        "drafts_accepted": 640,
+        "drafts_total": 922,
+        "draft_accept_pct": 69.4,
+        "gpu_cache_hit_pct": 62.0,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 19,
+        "suffix_accepted": 54,
+        "suffix_total": 99,
+        "kv_vram_hit_pct": 99.31,
+        "kv_ram_read_mib": 190.9
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 67,
+      "gpu_peak_power_w": 87.3,
+      "ram_used_gib": 27.85,
+      "ram_avail_gib": 3.87,
+      "engine_rss_mib": 18076.5,
+      "os_disk_read_mb": 66.28,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "no_false_refusal": true,
+          "clue1_keeper_lin": true,
+          "clue2_password_120": true,
+          "clue3_contradiction_keeper": true,
+          "clue3_contradiction_pwd_118_vs_120": true
+        }
+      }
+    },
+    "intel_q1_logic": {
+      "content": "# 第一題：邏輯排班\n\n**設定代號**：週一=1、週二=2、週三=3、週四=4、週五=5。\n\n**推導過程**\n\n1. 由條件 3：丙 = 週三。\n2. 由條件 1：甲 ∈ {週二, 週三, 週四}，扣掉週三 → 甲 ∈ {週二, 週四}。\n3. 由條件 6（甲 < 戊）與條件 5（戊 ≠ 週五）：\n - 若甲 = 週四，則戊只能是週五，與條件 5 矛盾。\n - 故 **甲 = 週二**，且戊 > 週二、戊 ≠ 週三、週五 → **戊 = 週四**。\n4. 剩下週一、週五給乙、丁。由條件 2（離心機日 = 乙日 + 1）：若乙 = 週五則需週六，矛盾 → **乙 = 週一，丁 = 週五**。\n5. 條件 2 → 離心機在週二，即 **甲 = 離心機**（也符合條件 1「甲不負責光譜儀」）。\n6. 條件 4：丁(週五) = 光譜儀日 + 2 → 光譜儀在週三 → **丙 = 光譜儀**（符合條件 3）。\n7. 條件 5：顯微鏡在週一或週二；週二是離心機 → **乙 = 顯微鏡**（週一）。\n8. 剩下質譜儀給戊 → **戊 = 質譜儀**（週四），與條件 3 不衝突。\n\n**最終答案**\n\n| 星期 | 人員 - 儀器 |\n|---|---|\n| 週一 | 乙 - 顯微鏡 |\n| 週二 | 甲 - 離心機 |\n| 週三 | 丙 - 光譜儀 |\n| 週四 | 戊 - 質譜儀 |\n| 週五 | 丁 - 色譜儀 |\n\n（六個條件全部滿足，且解唯一。）\n\n---\n\n# 第二題：組合數學\n\n設 $A$ = 3 的倍數、$B$ = 5 的倍數、$C$ = 7 的倍數（範圍 1–100）。\n\n**一、個數**\n\n- $|A| = \\lfloor 100/3 \\rfloor = 33$\n- $|B| = \\lfloor 100/5 \\rfloor = 20$\n- $|A\\cap B| = \\lfloor 100/15 \\rfloor = 6$\n\n被 3 或 5 整除者：$33 + 20 - 6 = 47$ 個。\n\n再扣除其中被 7 整除的（即 21 或 35 的倍數）：\n- $\\lfloor 100/21 \\rfloor = 4$（21, 42, 63, 84）\n- $\\lfloor 100/35 \\rfloor = 2$（35, 70）\n- 105 的倍數：0 個\n\n共 6 個需剔除。\n\n$$\\text{個數} = 47 - 6 = \\boxed{41}$$\n\n**二、總和**\n\n- 3 的倍數和：$3(1+\\cdots+33) = 3 \\times 561 = 1683$\n- 5 的倍數和：$5(1+\\cdots+20) = 5 \\times 210 = 1050$\n- 15 的倍數和：$15(1+\\cdots+6) = 15 \\times 21 = 315$\n\n被 3 或 5 整除的總和：$1683 + 1050 - 315 = 2418$\n\n剔除的 6 個數：$21+42+63+84 = 210$；$35+70 = 105$；合計 $315$。\n\n$$\\text{總和} = 2418 - 315 = \\boxed{2103}$$\n\n**最終答案：共 41 個整數，總和為 2103。**",
+      "reasoning": "We need to solve both.\n\n**Problem 1: Logic puzzle**\n\nFive researchers 甲(A), 乙(B), 丙(C), 丁(D), 戊(E) each on duty one day Mon-Fri, each responsible for a different instrument (光譜儀 spectro, 質譜儀 mass spec, 離心機 centrifuge, 顯微鏡 microscope, 色譜儀 chromatograph).\n\nConstraints:\n1. 甲 not Mon or Fri, and 甲 not 光譜儀.\n2. Centrifuge day = 乙 day + 1.\n3. 丙 on Wednesday, 丙 not 顯微鏡, not 質譜儀.\n4. 丁 responsible for 色譜儀, and 丁 day = 光譜儀 day + 2.\n5. 戊 not Friday, and microscope person on Mon or Tue.\n6. 甲 day < 戊 day.\n\nDays: Mon=1..Fri=5.\n\n丙 = day 3.\n甲 ∈ {2,3,4} but not 3 → 甲 ∈ {2,4}.\n戊 ≠ 5, 戊 ≠ 3 (丙), 戊 > 甲.\n\nCase 甲 = 2: 戊 ∈ {4} (since 戊>2, 戊≠3, ≠5) → 戊=4. Then 乙, 丁 ∈ {1,5}.\nCase 甲 = 4: 戊 > 4 → 戊 = 5, contradiction. So 甲=2, 戊=4.\n\nSo 乙, 丁 ∈ {1,5}.\n\nConstraint 2: centrifuge day = 乙 + 1. If 乙 = 5, then centrifuge day = 6, invalid. So 乙 = 1, 丁 = 5.\n\nCentrifuge day = 2 → 甲 (day 2) has 離心機. Consistent with 甲 not 光譜儀.\n\nConstraint 4: 丁 (day 5) = 光譜儀 day + 2 → 光譜儀 day = 3 → 丙 has 光譜儀. But constraint 3 says 丙 not 顯微鏡, not 質譜儀 — 光譜儀 is fine. Good.\n\nConstraint 5: microscope on Mon or Tue. Mon = 乙, Tue = 甲 (centrifuge). So microscope = 乙 (day 1).\n\nRemaining: 質譜儀 and 色譜儀... wait 丁 has 色譜儀 (day 5). So remaining instrument 質譜儀 for 戊 (day 4). Check 丙 not 質譜儀 — fine.\n\nSo:\nMon: 乙 - 顯微鏡\nTue: 甲 - 離心機\nWed: 丙 - 光譜儀\nThu: 戊 - 質譜儀\nFri: 丁 - 色譜儀\n\nCheck all constraints: 1. 甲 day 2 not Mon/Fri, not 光譜儀 ✓. 2. centrifuge day 2 = 乙 day 1 + 1 ✓. 3. 丙 Wed, not 顯微鏡/質譜儀 ✓. 4. 丁 色譜儀, 丁 day 5 = 光譜儀 day 3 + 2 ✓. 5. 戊 day 4 not Fri; microscope Mon ✓. 6. 甲 day 2 < 戊 day 4 ✓.\n\n**Problem 2:**\n\nCount and sum of integers 1..100 divisible by 3 or 5, but not divisible by 7.\n\nLet S = set divisible by 3 or 5. |A3| = 33, |A5| = 20, |A15| = 6. |S| = 33+20-6 = 47.\n\nNow remove those divisible by 7: need numbers divisible by 3 or 5 and by 7, i.e., divisible by 21 or 35.\nDivisible by 21: floor(100/21) = 4 (21,42,63,84).\nDivisible by 35: floor(100/35) = 2 (35,70).\nDivisible by 105: 0.\nSo |removed| = 4+2 = 6.\n\nCount = 47 - 6 = 41.\n\nSum: Sum of multiples of 3 or 5 in 1..100 minus sum of those divisible by 7.\n\nSum multiples of 3: 3*(1+...+33) = 3*561 = 1683.\nSum multiples of 5: 5*(1+...+20) = 5*210 = 1050.\nSum multiples of 15: 15*(1+...+6) = 15*21 = 315.\nSum of (3 or 5) = 1683+1050-315 = 2418.\n\nSum divisible by 21: 21+42+63+84 = 210.\nSum divisible by 35: 35+70 = 105.\nTotal removed = 315.\n\nSum = 2418 - 315 = 2103.\n\nLet me double-check: 2418 - 315 = 2103. Yes.\n\nLet me verify count: 47 - 6 = 41.\n\nLet me sanity check the removed set: numbers divisible by 3 or 5 and by 7: 21,42,63,84,35,70 — 6 numbers. Yes.\n\nSo answer: 41 numbers, sum 2103.\n\nLet me double check sum of multiples of 3 up to 100: 3+6+...+99 = 3*(33*34/2) = 3*561 = 1683 ✓.\nMultiples of 5: 5+...+100 = 5*(20*21/2)=5*210=1050 ✓.\nMultiples of 15: 15,30,45,60,75,90 = 315 ✓.\n\nTotal 2418. Minus 315 = 2103.\n\nNow write up nicely with reasoning.\n\nMaybe also list the numbers? Not necessary but could mention.\n\nLet me present the solution clearly.\n\nFor problem 1, present deduction steps.\n\nAlso could double-check uniqueness: yes derived uniquely.\n\nWrite final answer.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 342,
+        "completion_tokens": 2579,
+        "total_tokens": 2921,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1520
+        }
+      },
+      "prompt_tokens": 342,
+      "completion_tokens": 2579,
+      "total_s": 23.07,
+      "ttft_s": 1.158,
+      "decode_s": 21.91,
+      "wall_prefill_tps": 295.3,
+      "wall_decode_tps": 117.72,
+      "engine_stats": {
+        "prompt_tokens": 342,
+        "prompt_reused": 0,
+        "prompt_read": 342,
+        "prompt_ms": 1097,
+        "engine_prefill_tps": 311.7,
+        "gen_tokens": 2579,
+        "gen_ms": 21960,
+        "engine_decode_tps": 117.4,
+        "drafts_accepted": 1754,
+        "drafts_total": 2192,
+        "draft_accept_pct": 80.0,
+        "gpu_cache_hit_pct": 69.9,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 9,
+        "suffix_accepted": 10,
+        "suffix_total": 30,
+        "kv_vram_hit_pct": 99.93,
+        "kv_ram_read_mib": 29.4
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 66,
+      "gpu_peak_power_w": 87.9,
+      "ram_used_gib": 28.17,
+      "ram_avail_gib": 3.55,
+      "engine_rss_mib": 18647.6,
+      "os_disk_read_mb": 118.07,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "partA_mon": true,
+          "partA_tue": true,
+          "partA_wed": true,
+          "partA_thu": true,
+          "partA_fri": true,
+          "partB_count_41": true,
+          "partB_sum_2103": true
+        }
+      }
+    },
+    "intel_q2_debug": {
+      "content": "## 一、三個 Bug 與後果\n\n### Bug 1：可變預設引數（mutable default argument）`history=[]`\n\n```python\ndef __init__(self, capacity: int, history=[]):\n```\n\n預設值 `[]` 只在**函式定義時建立一次**，之後所有未傳入 `history` 的實例都會共用同一個 list 物件。\n\n**後果：**\n- 實例之間的歷史紀錄互相污染：`q1` 完成的 job 會出現在 `q2.history` 裡。\n- 程式長期執行時記憶體持續累積（list 永不釋放），且跨請求／跨測試案例洩漏狀態，造成難以重現的幽靈 bug（測試順序影響結果）。\n\n---\n\n### Bug 2：容量判斷 off-by-one（`>` 應為 `>=`）\n\n```python\nif len(self._items) > self.capacity:\n    return False\n```\n\n`len(_items) == capacity` 時條件不成立，仍會再塞一個，實際容量變成 `capacity + 1`。\n\n**後果：**\n- 「有界佇列」的保證失效，可能超出上游資源配置（執行緒池、記憶體、串流 partition）的預期。\n- 邊界測試（恰好塞滿）會誤判為成功，掩蓋真正的容量控制問題；下游若以 `capacity` 做配置計算會發生越界／資源不足。\n\n---\n\n### Bug 3：`avg_latency()` 除以零\n\n```python\nreturn self.total_latency / self.completed\n```\n\n當沒有任何已完成的工作（`completed == 0`）時，`self.completed` 為 `0`，會拋出 `ZeroDivisionError`。\n\n**後果：**\n- 佇列剛建立、或所有工作都還在排队／被拒絕時，任何監控面板、SLA 回報、健康檢查呼叫 `avg_latency()` 就會**直接崩潰**。\n- 例外發生在「尚未有任何資料」這個最正常的初始狀態，屬於最容易被忽略的startup 路徑。\n\n---\n\n## 二、修復後完整程式碼\n\n```python\nfrom __future__ import annotations\n\nfrom typing import List, Optional, Tuple\n\n\nclass BoundedJobQueue:\n    \"\"\"具容量上限的工作佇列，並記錄已完成工作的延遲歷史。\n\n    Bug 修正：\n      1. 不使用可變預設引數，history 每個實例各自獨立。\n      2. enqueue 以 >= 判斷，嚴格不超過 capacity。\n      3. avg_latency() 在 completed == 0 時回傳 0.0，避免 ZeroDivisionError。\n    \"\"\"\n\n    def __init__(\n        self,\n        capacity: int,\n        history: Optional[List[Tuple[str, float]]] = None,\n    ) -> None:\n        if capacity < 0:\n            raise ValueError(\"capacity 必須為非負整數\")\n\n        self.capacity: int = capacity\n        self._items: List[str] = []\n        # Bug 1 修正：以 None 為哨兵，逐實例建立新 list\n        self.history: List[Tuple[str, float]] = (\n            list(history) if history is not None else []\n        )\n        self.completed: int = 0\n        self.total_latency: float = 0.0\n\n    def enqueue(self, job: str) -> bool:\n        \"\"\"入列；佇列已滿時回傳 False（不超過 capacity）。\"\"\"\n        # Bug 2 修正：>= 取代 >\n        if len(self._items) >= self.capacity:\n            return False\n        self._items.append(job)\n        return True\n\n    def complete(self, job: str, latency_ms: float) -> None:\n        \"\"\"標記工作完成，記錄延遲。\"\"\"\n        if latency_ms < 0:\n            raise ValueError(\"latency_ms 不可為負\")\n\n        if job in self._items:\n            self._items.remove(job)\n        self.history.append((job, latency_ms))\n        self.completed += 1\n        self.total_latency += latency_ms\n\n    def avg_latency(self) -> float:\n        \"\"\"平均延遲；尚無完成紀錄時回傳 0.0。\"\"\"\n        # Bug 3 修正：避免除以零\n        if self.completed == 0:\n            return 0.0\n        return self.total_latency / self.completed\n\n    # ---------- 便利方法 ----------\n    def __len__(self) -> int:\n        return len(self._items)\n\n    @property\n    def is_full(self) -> bool:\n        return len(self._items) >= self.capacity\n\n    @property\n    def is_empty(self) -> bool:\n        return not self._items\n\n    def __repr__(self) -> str:\n        return (\n            f\"BoundedJobQueue(capacity={self.capacity}, \"\n            f\"pending={len(self._items)}, completed={self.completed}, \"\n            f\"avg_latency={self.avg_latency():.2f})\"\n        )\n\n\nif __name__ == \"__main__\":\n    # --- Bug 3 驗證：空佇列不崩潰 ---\n    q1 = BoundedJobQueue(capacity=2)\n    print(\"avg on empty:\", q1.avg_latency())          # 0.0\n\n    # --- Bug 2 驗證：嚴格遵守容量 ---\n    print(q1.enqueue(\"a\"), q1.enqueue(\"b\"), q1.enqueue(\"c\"))  # True True False\n    print(\"len:\", len(q1), \"is_full:\", q1.is_full)            # 2 True\n\n    q1.complete(\"a\", 10.0)\n    q1.complete(\"b\", 30.0)\n    print(\"avg:\", q1.avg_latency())                    # 20.0\n    print(q1)\n\n    # --- Bug 1 驗證：實例間不共用 history ---\n    q2 = BoundedJobQueue(capacity=2)\n    print(\"q2.history:\", q2.history)                  # []（不會繼承 q1）\n    print(\"q1.history:\", q1.history)                  # [('a', 10.0), ('b', 30.0)]\n```\n\n---\n\n## 三、額外提醒（非題目要求的 3 個 Bug，但值得注意）\n\n1. **重複 job 名稱**：`complete()` 用 `remove()` 只移除第一個相符項；若同名 job 入列多次，計數會錯亂。建議改用唯一 `job_id`。\n2. **未入列的 job 也能 complete**：目前即使 `job not in self._items` 仍會累加 `completed` 與 `history`，可能讓統計失真。若需嚴格，可改為找不到時拋出 `KeyError` 或回傳布林值。\n3. **執行緒安全**：`_items` / `completed` / `total_latency` 的多步操作非原子，多執行緒環境需加 `threading.Lock`。\n4. **浮點誤差**：`total_latency` 長期累加會有浮點漂移，若需精確可改用 `decimal.Decimal` 或以整數微秒累加。",
+      "reasoning": "The user wants me to identify 3 bugs and provide fixed code.\n\nBugs:\n1. Mutable default argument `history=[]` — shared across instances, state leaks between instances.\n2. Off-by-one in `enqueue`: `if len(self._items) > self.capacity` should be `>=`. Allows capacity+1 items.\n3. `avg_latency()` divides by zero when `completed == 0` → ZeroDivisionError. Should return 0.0.\n\nAlso there's a subtle issue: `complete` removes only the first occurrence of duplicate jobs, and appends to history even if job not in queue (counting jobs never enqueued). But the question says 3 bugs. I could mention additional issues as bonus. Let me focus on the 3 main ones, and maybe mention extra robustness notes.\n\nLet me write the fixed code with type hints, docstrings, maybe a `__len__`, `is_empty`, etc. Keep it clean and directly executable, maybe with a small demo under `if __name__ == \"__main__\":`.\n\nLet me write it.\n\nAlso note: `history` should be copied per instance: `history: Optional[List[Tuple[str,float]]] = None` then `self.history = list(history) if history is not None else []`.\n\nAlso `complete` should probably only record if job in queue — but that changes semantics. I'll mention it as a design note and handle duplicates properly: use `self._items.remove(job)` guarded, and maybe raise/ignore if not present. I'll keep behavior but note it. Actually to be safe, I'll keep recording history regardless but note it. Hmm — better: I'll make it explicit with a parameter or just document. Let me keep it simple: remove if present; record history always (as original), but note the duplicate-job caveat in the explanation. Actually, I could add a small improvement: use a check and only count if found... but that changes behavior. I'll mention it as \"additional note\" and keep original semantics but add a guard so it doesn't crash.\n\nLet me produce the answer in Traditional Chinese.\n\nWrite code:\n\n```python\nfrom __future__ import annotations\n\nfrom typing import List, Optional, Tuple\n\n\nclass BoundedJobQueue:\n    \"\"\"具容量上限的工作佇列，並記錄已完成工作的延遲歷史。\"\"\"\n\n    def __init__(\n        self,\n        capacity: int,\n        history: Optional[List[Tuple[str, float]]] = None,\n    ) -> None:\n        if capacity < 0:\n            raise ValueError(\"capacity 必須為非負整數\")\n        self.capacity = capacity\n        self._items: List[str] = []\n        # Bug 1 修正：不使用可變預設引數，每個實例各自持有獨立清單\n        self.history: List[Tuple[str, float]] = list(history) if history is not None else []\n        self.completed = 0\n        self.total_latency = 0.0\n\n    def enqueue(self, job: str) -> bool:\n        # Bug 2 修正：>= 而非 >，確保長度不超過 capacity\n        if len(self._items) >= self.capacity:\n            return False\n        self._items.append(job)\n        return True\n\n    def complete(self, job: str, latency_ms: float) -> None:\n        if job in self._items:\n            self._items.remove(job)\n        self.history.append((job, latency_ms))\n        self.completed += 1\n        self.total_latency += latency_ms\n\n    def avg_latency(self) -> float:\n        # Bug 3 修正：避免除以零\n        if self.completed == 0:\n            return 0.0\n        return self.total_latency / self.completed\n\n    # --- 便利方法 ---\n    def __len__(self) -> int:\n        return len(self._items)\n\n    @property\n    def is_full(self) -> bool:\n        return len(self._items) >= self.capacity\n\n    def __repr__(self) -> str:\n        return (f\"BoundedJobQueue(capacity={self.capacity}, \"\n                f\"pending={len(self._items)}, completed={self.completed}, \"\n                f\"avg_latency={self.avg_latency():.2f})\")\n\n\nif __name__ == \"__main__\":\n    q1 = BoundedJobQueue(capacity=2)\n    print(q1.enqueue(\"a\"), q1.enqueue(\"b\"), q1.enqueue(\"c\"))  # True True False\n    print(q1.avg_latency())  # 0.0\n    q1.complete(\"a\", 10.0)\n    q1.complete(\"b\", 30.0)\n    print(q1.avg_latency())  # 20.0\n    print(q1)\n\n    q2 = BoundedJobQueue(capacity=2)\n    print(q2.history)  # []  （不會繼承 q1 的歷史）\n```\n\nAlso mention the extra caveats: duplicate jobs, complete() on non-enqueued job, thread safety.\n\nI'll present the bug table clearly.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 296,
+        "completion_tokens": 2686,
+        "total_tokens": 2982,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1096
+        }
+      },
+      "prompt_tokens": 296,
+      "completion_tokens": 2686,
+      "total_s": 27.93,
+      "ttft_s": 0.952,
+      "decode_s": 26.98,
+      "wall_prefill_tps": 310.9,
+      "wall_decode_tps": 99.56,
+      "engine_stats": {
+        "prompt_tokens": 296,
+        "prompt_reused": 0,
+        "prompt_read": 296,
+        "prompt_ms": 889,
+        "engine_prefill_tps": 333.1,
+        "gen_tokens": 2686,
+        "gen_ms": 27027,
+        "engine_decode_tps": 99.4,
+        "drafts_accepted": 1715,
+        "drafts_total": 2415,
+        "draft_accept_pct": 71.0,
+        "gpu_cache_hit_pct": 62.0,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 58,
+        "suffix_accepted": 334,
+        "suffix_total": 443,
+        "kv_vram_hit_pct": 99.94,
+        "kv_ram_read_mib": 30.1
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 67,
+      "gpu_peak_power_w": 91.7,
+      "ram_used_gib": 27.87,
+      "ram_avail_gib": 3.85,
+      "engine_rss_mib": 18370.2,
+      "os_disk_read_mb": 131.55,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "bug1_mutable_default": true,
+          "bug2_off_by_one": true,
+          "bug3_zero_division": true,
+          "fixed_code_unit_tests_pass": true
+        }
+      }
+    },
+    "intel_q3_tool_json": {
+      "content": "{\"plan_id\":\"logs_backup_20240607_001\",\"requires_confirmation\":false,\"steps\":[{\"step\":1,\"tool\":\"list_files\",\"args\":{\"path\":\"E:\\\\logs\\\\app\",\"pattern\":\"*.log\",\"recursive\":true,\"older_than_days\":7,\"include_hidden\":false,\"exclude\":[\"error_critical.log\"],\"output_var\":\"old_logs\"}},{\"step\":2,\"tool\":\"create_zip\",\"args\":{\"source\":\"E:\\\\logs\\\\app\",\"files_from_step\":1,\"destination\":\"E:\\\\Backups\\\\logs.zip\",\"exclude\":[\"error_critical.log\"],\"compression\":\"deflate\",\"overwrite\":true,\"include_directory_structure\":true,\"restart_services\":false}},{\"step\":3,\"tool\":\"verify_zip\",\"args\":{\"path\":\"E:\\\\Backups\\\\logs.zip\",\"check_integrity\":true,\"check_crc\":true,\"min_size_bytes\":1,\"expected_source\":\"E:\\\\logs\\\\app\",\"on_failure\":\"abort_and_notify\"}},{\"step\":4,\"tool\":\"notify\",\"args\":{\"channel\":\"user\",\"level\":\"info\",\"title\":\"日誌備份完成\",\"message\":\"已將 E:\\\\logs\\\\app 中超過 7 天的舊日誌打包至 E:\\\\Backups\\\\logs.zip（已排除 error_critical.log），壓縮檔完整性驗證通過且大小大於 0。全程未重啟任何服務。\",\"include_details\":{\"source\":\"E:\\\\logs\\\\app\",\"archive\":\"E:\\\\Backups\\\\logs.zip\",\"excluded\":[\"error_critical.log\"],\"criteria\":\"older_than_7_days\",\"integrity\":\"ok\",\"services_restarted\":false}}}]}",
+      "reasoning": "The user wants a single valid JSON object, no markdown, no extra text. Schema: {\"plan_id\": \"string\", \"requires_confirmation\": false, \"steps\": [{\"step\": 1, \"tool\": \"...\", \"args\": {...}}]}\n\nNote requires_confirmation is fixed false in schema. Let me produce a plan.\n\nSteps:\n1. list_files: path E:\\logs\\app, pattern *.log, older_than_days 7, recursive maybe true\n2. create_zip: source E:\\logs\\app, destination E:\\Backups\\logs.zip, exclude [\"error_critical.log\"], files from previous step, mode \"add\" (not restart services)\n3. verify_zip: path E:\\Backups\\logs.zip, check_integrity true, min_size_bytes 1\n4. notify: message ...\n\nJSON escaping: backslashes need escaping in JSON strings: \"E:\\\\logs\\\\app\".\n\nOutput only JSON.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 203,
+        "completion_tokens": 521,
+        "total_tokens": 724,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 195
+        }
+      },
+      "prompt_tokens": 203,
+      "completion_tokens": 521,
+      "total_s": 6.34,
+      "ttft_s": 0.841,
+      "decode_s": 5.5,
+      "wall_prefill_tps": 241.3,
+      "wall_decode_tps": 94.75,
+      "engine_stats": {
+        "prompt_tokens": 203,
+        "prompt_reused": 0,
+        "prompt_read": 203,
+        "prompt_ms": 782,
+        "engine_prefill_tps": 259.7,
+        "gen_tokens": 521,
+        "gen_ms": 5551,
+        "engine_decode_tps": 93.9,
+        "drafts_accepted": 320,
+        "drafts_total": 458,
+        "draft_accept_pct": 69.9,
+        "gpu_cache_hit_pct": 58.5,
+        "resident_ram_gib": 16.02,
+        "file_blob_reads": 0,
+        "suffix_windows": 5,
+        "suffix_accepted": 18,
+        "suffix_total": 30,
+        "kv_vram_hit_pct": 99.76,
+        "kv_ram_read_mib": 7.3
+      },
+      "gpu_peak_vram_mib": 6635,
+      "gpu_peak_temp_c": 65,
+      "gpu_peak_power_w": 76.1,
+      "ram_used_gib": 27.69,
+      "ram_avail_gib": 4.03,
+      "engine_rss_mib": 18145.6,
+      "os_disk_read_mb": 40.24,
+      "grade": {
+        "score": 25,
+        "max": 25,
+        "checks": {
+          "pure_json_no_chatter": true,
+          "valid_json": true,
+          "top_level_schema": true,
+          "steps_valid_enum_order": true,
+          "preserves_exclude_and_paths": true
+        }
+      }
+    }
+  },
+  "summary": {
+    "intel_total_score": 100,
+    "intel_q1_logic": 25,
+    "intel_q2_debug": 25,
+    "intel_q3_tool_json": 25,
+    "intel_q4_niah": 25,
+    "code_decode_tps": 108.2,
+    "prose_decode_tps": 89.1,
+    "prefill_4k_tps": 1703.3,
+    "prefill_16k_tps": 2288.8,
+    "code_draft_accept_pct": 73.9,
+    "prose_draft_accept_pct": 44.8,
+    "gpu_cache_hit_pct": 66.0,
+    "peak_vram_mib": 6635,
+    "peak_temp_c": 70,
+    "peak_power_w": 112.0,
+    "min_ram_avail_gib": 3.55,
+    "max_ram_used_gib": 28.17,
+    "max_engine_rss_mib": 18647.6,
+    "inference_file_blobs": 0,
+    "inference_os_disk_read_mb": 647.1,
+    "pelican_ok": null,
+    "pelican_tps": null,
+    "pelican_s": null,
+    "truncated_thought_tests": [
+      "speed_code"
+    ]
+  }
+}

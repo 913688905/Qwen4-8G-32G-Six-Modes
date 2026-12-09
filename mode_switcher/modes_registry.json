@@ -1,0 +1,256 @@
+{
+  "schema_version": "2.1",
+  "hardware_target": "RTX 5060 Laptop 8GB (sm_120, CUDA 13.0) + i7-13700HX + 32GB DDR5",
+  "default_mode": "1_std_strata",
+  "default_port": 8080,
+  "strata_terminal_root": "<STRATA_TERMINAL_DIR>",
+  "strata_cuda13_dll_dir": "<STRATA_ENGINE_CUDA13_DIR>",
+  "basalt_root": "<BASALT_DIR>",
+  "basalt_exe": "<BASALT_DIR>\\bin\\basalt.exe",
+  "disclaimer": "All speeds and memory figures were measured on RTX 5060 Laptop 8GB + i7-13700HX + 32GB DDR5-4800 with clean idle VRAM (0 MiB). Different GPUs, drivers, thermals, or background apps will vary. Extreme-mode headline numbers (e.g. 189.3 t/s, 169.7 t/s) are measured single-item peaks/bursts; choose modes according to your real workload and available RAM.",
+  "modes": {
+    "1_std_strata": {
+      "rank_title": "① 標準・Strata 第一（日常多工＆散文王・全顯卡通用）",
+      "aliases": ["1", "std_strata", "strata_std", "daily", "default", "prose", "s77c"],
+      "engine": "strata",
+      "profile": "profiles/1_std_strata.json",
+      "model_id": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+      "quant": "GSQ-RCO-IQ3_XXS",
+      "drafter": "1207 Q2 MTP (106K vocab)",
+      "max_context": 131072,
+      "kv": "int8",
+      "vram_peak_mib": 6173,
+      "ram_free_gib": "7.7-8.0",
+      "memory_requirements": {
+        "gpu_arch": "NVIDIA RTX 30/40/50 系 (>=8GB VRAM, CUDA 12/13)",
+        "min_free_ram_before_launch_gib": 15.0,
+        "min_free_vram_before_launch_mib": 6600,
+        "risk_note": "32G 電腦最寬鬆安全檔，可安心同時開多網頁、IDE 與日常軟體。"
+      },
+      "benchmarks": {
+        "code_tps": 107.7,
+        "prose_tps": 92.5,
+        "pelican_svg_tps": 132.4,
+        "iq_note": "同權重無損 MTP（對標 HB13 26/30 = 86.7%），0 超時，0 SSD 讀盤",
+        "temp_power": "69-70°C / 104-106W"
+      },
+      "best_for": [
+        "日常多開瀏覽器/辦公/寫作/翻譯（留近 2.0 GiB 顯存與 8 GiB 記憶體）",
+        "中文散文與潤飾（全場最高散文速度 92.5 t/s）",
+        "預設常駐 MCP / Agent 子程序背景服務（支援 lazy_load + 300s 自動歸零顯存）"
+      ],
+      "supports_lazy_load": true
+    },
+    "2_std_basalt": {
+      "rank_title": "② 標準・Basalt 第一（全場最高智商 90.0%＆讀題王・僅 50 系）",
+      "aliases": ["2", "std_basalt", "basalt_std", "iq", "smart", "hb10", "nvfp4"],
+      "engine": "basalt",
+      "profile": "profiles/2_std_basalt.json",
+      "model_id": "qwen4-35b-nvfp4",
+      "quant": "NVFP4",
+      "drafter": "MTP 106K (spec 8, adapt 1/12/0.85, w11)",
+      "max_context": 131072,
+      "kv": "int8 (Elastic)",
+      "vram_peak_mib": 6807,
+      "ram_free_gib": "3.5-3.9",
+      "memory_requirements": {
+        "gpu_arch": "僅限 NVIDIA RTX 50 系列 (Blackwell sm_120+，30/40 系不支援！)",
+        "min_free_ram_before_launch_gib": 20.0,
+        "min_free_vram_before_launch_mib": 7200,
+        "risk_note": "NVFP4 專家佔 16.9 GiB；32G 電腦啟動前建議關閉大型網頁分頁與遊戲，確保至少留 20 GiB 空閒 RAM。"
+      },
+      "benchmarks": {
+        "hard30_score": "27/30 (90.0%, 29 題無歧義 93.1%)",
+        "hard30_avg_tps": 107.5,
+        "decode_20k_tps": 102.3,
+        "prefill_20k_tps": 5294,
+        "pelican_svg_tps": 110.1,
+        "temp_power": "68-69°C / 98.5-105.9W"
+      },
+      "best_for": [
+        "高難度數學、複雜演算法、嚴謹程式碼審查與第二意見（全場最高 90.0% 智商）",
+        "20K–100K 長檔案高速讀題分析（20K Prefill 5,294 t/s，為 Strata 的 2.34x）",
+        "關閉多餘網頁時的 50 系純淨推理機"
+      ],
+      "supports_lazy_load": false
+    },
+    "3_ext_strata": {
+      "rank_title": "③ 極限・Strata 第一（零超時實戰均速總王 134.8 t/s・全顯卡通用）",
+      "aliases": ["3", "ext_strata", "strata_ext", "fast", "speed", "hb11", "dflash_strata"],
+      "engine": "strata",
+      "profile": "profiles/3_ext_strata.json",
+      "model_id": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+      "quant": "GSQ-RCO-IQ3_XXS",
+      "drafter": "Official DFlash2 (conf 0.50, spec 6)",
+      "max_context": 131072,
+      "kv": "int8",
+      "vram_peak_mib": 6503,
+      "ram_free_gib": "7.7-8.1",
+      "memory_requirements": {
+        "gpu_arch": "NVIDIA RTX 30/40/50 系 (>=8GB VRAM, CUDA 12/13)",
+        "min_free_ram_before_launch_gib": 16.0,
+        "min_free_vram_before_launch_mib": 7000,
+        "risk_note": "極限檔顯存預留壓至 448 MiB，建議先清出 >=7.0 GiB 空閒 VRAM；169.7 t/s 為單題峰值，30 題均速為 134.8 t/s，長代碼瞬時功耗可達 138W，請注意散熱。"
+      },
+      "benchmarks": {
+        "hard30_score": "25/30 (83.3%, Tools 100%)",
+        "hard30_avg_tps": 134.8,
+        "hard30_peak_tps": 169.7,
+        "hard30_total_s": 214.1,
+        "code_tps": 126.8,
+        "pelican_svg_tps": 143.5,
+        "temp_power": "68-71°C / 102-105W (long-code peak 138W)"
+      },
+      "best_for": [
+        "追求最高實戰平均速度與零超時穩定性（30 題總均速 134.8 t/s 全場第 1、0 超時）",
+        "大批量程式碼生成、單元測試草稿、JSON 工具調用（Tools 7/7 = 100%）",
+        "32G 電腦最不容易爆記憶體的極限檔（仍留 7.7 GiB RAM）"
+      ],
+      "supports_lazy_load": true
+    },
+    "4_ext_basalt": {
+      "rank_title": "④ 極限・Basalt 第一（單題峰值 189.3 t/s＆20K 讀題王・僅 50 系）",
+      "aliases": ["4", "ext_basalt", "basalt_ext", "burst", "peak", "hb9", "dflash_basalt"],
+      "engine": "basalt",
+      "profile": "profiles/4_ext_basalt.json",
+      "model_id": "qwen4-35b-nvfp4",
+      "quant": "NVFP4",
+      "drafter": "DFlash2 (spec 5, resv 1152, adapt 64/64/0.70, w11)",
+      "max_context": 131072,
+      "kv": "int8 (Elastic)",
+      "vram_peak_mib": 6895,
+      "ram_free_gib": "3.5-4.0",
+      "memory_requirements": {
+        "gpu_arch": "僅限 NVIDIA RTX 50 系列 (Blackwell sm_120+，30/40 系不支援！)",
+        "min_free_ram_before_launch_gib": 21.0,
+        "min_free_vram_before_launch_mib": 7300,
+        "risk_note": "高壓極限檔！32G 電腦務必先關閉多餘瀏覽器/模擬器/重載軟體並保留 >=21 GiB 空閒 RAM 與 >=7.3 GiB 空閒 VRAM，否則易觸發換頁掉速或 OOM。189.3 t/s 為單題測試峰值，v0.7.1 在超長思考可能偶發 1/30 超時競態。"
+      },
+      "benchmarks": {
+        "hard30_score": "25/30 (83.3%, 29/30 零失誤)",
+        "hard30_avg_tps": 133.6,
+        "hard30_peak_tps": 189.3,
+        "sustained_m03": "185.9 t/s over 6,442 tok / 35.1s",
+        "prefill_20k_tps": 5948,
+        "pelican_svg_tps": 138.6,
+        "temp_power": "68-69°C / 95.8-98.8W"
+      },
+      "best_for": [
+        "極致單題爆發速度（170–189 t/s 測試峰值）與全場最快 20K 讀題（5,948 t/s，2.63x Strata）",
+        "低功耗高能效（全場僅 68-69°C / <99W）",
+        "註：屬極限壓榨檔，日常請優先按需選用 1/2/6 號模式"
+      ],
+      "supports_lazy_load": false
+    },
+    "5_ctx_1m": {
+      "rank_title": "⑤ 超長上下文第一（原生 1M 百萬字零讀盤寫作冠軍・全顯卡通用）",
+      "aliases": ["5", "ctx_1m", "1m", "longctx", "long", "novel", "l3", "hb13"],
+      "engine": "strata",
+      "profile": "profiles/5_ctx_1m.json",
+      "model_id": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+      "quant": "GSQ-RCO-IQ3_XXS",
+      "drafter": "1207 Q2 MTP (resv 1856, pf 1024, PIN=0)",
+      "max_context": 1048576,
+      "kv": "q4_0 (kv-resident 20480)",
+      "vram_peak_mib": 6711,
+      "ram_free_gib": "2.96",
+      "memory_requirements": {
+        "gpu_arch": "NVIDIA RTX 30/40/50 系 (>=8GB VRAM, CUDA 12/13)",
+        "min_free_ram_before_launch_gib": 21.0,
+        "min_free_vram_before_launch_mib": 7200,
+        "risk_note": "1M 上下文吃滿時需 11.28G 專家 + 5.63G q4_0 KV + 緩衝（32G 實測吃滿 961K 後僅剩 2.96 GiB RAM）！啟動前務必留 >=21 GiB 空閒 RAM 並勿開重網頁，且不可縮小 --vram-reserve-mib 1856（否則 8G 卡會觸發 WDDM 懸崖掉速 -88%）。"
+      },
+      "benchmarks": {
+        "tested_depth": "961,929 tokens (108.7 萬中文字)",
+        "needle_hit": "8/8 (100%)",
+        "hallucination": "0/3 (0%)",
+        "continuation": "9/9 (TTFT 2.20s, 99.9% reuse)",
+        "decode_961k_tps": "34.9-37.3",
+        "prefill_961k_tps": 577.2,
+        "hard30_score": "26/30 (86.7%, avg 53.4 t/s, 0 timeout)",
+        "ssd_blobs": 0,
+        "temp_power": "56-62°C / 52-64W (cold PF peak 68°C/117W)"
+      },
+      "best_for": [
+        "128K–1M 超長小說寫作、整本設定集/長對話/大型日誌庫零幻覺分析",
+        "8GB 筆電唯一實現原生 1M 且 0 SSD 專家讀盤、剩 1.1 GiB VRAM、零降智（86.7%）的方案",
+        "建議純中文創作在 system prompt 加上「全程純中文輸出，嚴禁夾雜任何英文單詞」"
+      ],
+      "supports_lazy_load": true
+    },
+    "5b_ctx_512k": {
+      "rank_title": "⑤b 超長上下文彩蛋子檔（512K int8 高速寫作甜點・全顯卡通用）",
+      "aliases": ["5b", "512k", "ctx_512k", "l1", "novel_fast"],
+      "engine": "strata",
+      "profile": "profiles/5b_ctx_512k.json",
+      "model_id": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+      "quant": "GSQ-RCO-IQ3_XXS",
+      "drafter": "1207 Q2 MTP (resv 640, res 11.5G, PIN=0)",
+      "max_context": 524288,
+      "kv": "int8 (kv-resident 20480)",
+      "vram_peak_mib": 6803,
+      "ram_free_gib": "3.5-4.1",
+      "memory_requirements": {
+        "gpu_arch": "NVIDIA RTX 30/40/50 系 (>=8GB VRAM, CUDA 12/13)",
+        "min_free_ram_before_launch_gib": 19.0,
+        "min_free_vram_before_launch_mib": 7200,
+        "risk_note": "512K int8 KV 約佔 5.15 GiB RAM，32G 電腦啟動前建議留 >=19 GiB 空閒 RAM。"
+      },
+      "benchmarks": {
+        "tested_depth": "496,300 tokens (56.1 萬中文字)",
+        "needle_hit": "8/8 (100%)",
+        "hallucination": "0/3 (0%)",
+        "decode_496k_tps": "68.3-71.8",
+        "prefill_496k_tps": 1441.9,
+        "ttft_warm_s": 1.86,
+        "temp_power": "71-77°C / 102-134W"
+      },
+      "best_for": [
+        "128K–500K 中超長小說與長文檔分析，速度達 1M 模式的約 2 倍（71.8 t/s / 1,442 PF）"
+      ],
+      "supports_lazy_load": true
+    },
+    "6_human_q4": {
+      "rank_title": "⑥ 人類對話專供・全顯卡 4-bit 高智商零超時版（UD-IQ4_XS + 1207 MTP）",
+      "aliases": ["6", "1b", "q4", "human", "human_q4", "iq4", "chat", "chat_q4", "strata_q4", "s77_1"],
+      "engine": "strata",
+      "profile": "profiles/6_human_q4.json",
+      "model_id": "qwen4-35b-a3b-ud-iq4_xs",
+      "quant": "UD-IQ4_XS (4-bit)",
+      "drafter": "1207 Q2 MTP (106K vocab, PIN=0 16.2G)",
+      "max_context": 131072,
+      "kv": "int8",
+      "vram_peak_mib": 6635,
+      "ram_free_gib": "3.55",
+      "memory_requirements": {
+        "gpu_arch": "NVIDIA RTX 30/40/50 系全顯卡通用 (>=8GB VRAM, CUDA 12/13)",
+        "min_free_ram_before_launch_gib": 20.0,
+        "min_free_vram_before_launch_mib": 7000,
+        "risk_note": "4-bit 專家佔 16.25 GiB！必設 STRATA_RESIDENT_PIN=0 避開 Windows 14.5G 頁鎖牆；32G 電腦啟動前建議留 >=20 GiB 空閒 RAM（關閉多餘重網頁），否則專家掉出記憶體會觸發 SSD 讀盤掉速。若同時開 GPU 應用，可將 --vram-reserve-mib 由 448 改為 896/1024。"
+      },
+      "benchmarks": {
+        "code_tps": 108.2,
+        "prose_tps": 89.1,
+        "q1_logic_tps": 117.4,
+        "decode_20k_tps": 96.8,
+        "prefill_16k_20k_tps": 2289,
+        "hard30_score": "27/30 (90.0%, 29 題無歧義 89.7% — 同階 MTP 實測，寫碼/工具/中文追平 NVFP4)",
+        "ssd_blobs": 0,
+        "timeouts": 0,
+        "temp_power": "70°C / 112W"
+      },
+      "best_for": [
+        "專門給「人」直接深度對話、高品質中文寫作、精修程式碼（4-bit 不降智且中文寫作 89.1 t/s 快過 Basalt NVFP4！）",
+        "RTX 30/40 系等非 Blackwell 顯卡用戶的最高智商 4-bit 滿血方案",
+        "重視 100% 零超時穩定性（免疫 Basalt v0.7.1 長思考偶發超時）＋ 支援 300s 懶卸載歸零顯存"
+      ],
+      "supports_lazy_load": true
+    }
+  },
+  "future_dlc": {
+    "7_game_coexist": {
+      "status": "planned_dlc",
+      "note": "未來 DLC：寬鬆遊戲／模擬器共存模式（目標 VRAM 4-6 GiB / RAM < 16 GiB / 32K-64K + Strata --vram-elastic）"
+    }
+  }
+}
