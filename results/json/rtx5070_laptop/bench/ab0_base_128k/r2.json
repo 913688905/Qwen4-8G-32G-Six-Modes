@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "run_id": "ab0_base_128k_r2",
+    "title": "ab0_base_128k r2 | 基线：12-13 已验证配方原样，仅上下文降到 128K",
+    "timestamp": "2026-12-15 23:01:48",
+    "engine_label": "Strata 0.1.79",
+    "quant_label": "GSQ-RCO-IQ3_XXS",
+    "draft_label": "MTP chain-v5",
+    "context_label": "128K",
+    "kv_label": "q4_0",
+    "cold_load_s": 0.0,
+    "base_url": "http://127.0.0.1:8092",
+    "model": "qwen4-35b-a3b-custom-qwen4-abliterated"
+  },
+  "startup": {},
+  "tests": {
+    "warmup": {
+      "content": "我已準備就緒，可以開始協助你處理程式撰寫、除錯與技術說明等任務。若有需求，請直接提供程式碼、錯誤訊息或預期的行為，我會盡快回覆。\n\n```python\ndef add(a: int, b: int) -> int:\n    return a + b\n```",
+      "reasoning": "The user wants two sentences confirming readiness, and output a Python function. Respond in Traditional Chinese.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 54,
+        "completion_tokens": 87,
+        "total_tokens": 141,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20
+        }
+      },
+      "prompt_tokens": 54,
+      "completion_tokens": 87,
+      "total_s": 1.87,
+      "ttft_s": 0.632,
+      "decode_s": 1.24,
+      "wall_prefill_tps": 85.4,
+      "wall_decode_tps": 70.22,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 59,
+      "gpu_peak_power_w": 70.4,
+      "ram_used_gib": 23.66,
+      "ram_avail_gib": 6.05,
+      "engine_rss_mib": 12430.2,
+      "os_disk_read_mb": 0.0
+    },
+    "speed_code": {
+      "content": "以下是一個完整、可直接執行的模組 `async_tools.py`（Python 3.11+）。兩個類別皆為純 `asyncio` 實作，無外部依賴。\n\n```python\n\"\"\"\nasync_tools.py — 非同步工具模組（Python 3.11+）\n\n提供：\n    1. AsyncRateLimiter : 令牌桶限流器（rate / burst / acquire / async context manager）\n    2. AsyncTTLLRUCache : TTL 過期 + LRU 淘汰的非同步快取（OrderedDict + asyncio.Lock）\n\n執行方式：\n    python async_tools.py\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass\nfrom types import TracebackType\nfrom typing import Generic, Hashable, Mapping, TypeVar\n\n__all__ = [\n    \"AsyncRateLimiter\",\n    \"AsyncTTLLRUCache\",\n    \"CacheStats\",\n    \"RateLimiterStats\",\n]\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\n# =============================================================================\n# 1. AsyncRateLimiter —— 令牌桶限流器\n# =============================================================================\n\n\n@dataclass(frozen=True, slots=True)\nclass RateLimiterStats:\n    \"\"\"限流器統計快照。\"\"\"\n\n    rate: float\n    burst: int\n    tokens: float\n    total_acquired: int\n    total_wait_time: float\n    total_timeouts: int\n    total_rejected: int\n\n\nclass AsyncRateLimiter:\n    \"\"\"\n    非同步令牌桶（Token Bucket）限流器。\n\n    - ``rate``  : 每秒補充的令牌數（可為浮點）。\n    - ``burst`` : 桶容量上限，允許的瞬間突發量（>= 1）。\n\n    令牌採「惰性補充」：只在每次操作時依經過時間計算，不需要背景執行緒/任務。\n\n    用法::\n\n        limiter = AsyncRateLimiter(rate=10, burst=20)\n\n        await limiter.acquire()                 # 取得 1 個令牌（可阻塞等待）\n        await limiter.acquire(5, timeout=1.0)   # 取得 ",
+      "reasoning": "The user wants a complete, runnable Python 3.11 module with two async utility classes. Let me write it well with type hints, docstrings, and a demo under `if __name__ == \"__main__\"`.\n\nLet me design:\n\n```python\n\"\"\"async_tools.py — 非同步限流器與 TTL+LRU 快取\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass, field\nfrom types import TracebackType\nfrom typing import Any, Generic, Hashable, Mapping, MutableMapping, TypeVar, final\n\n__all__ = [\"AsyncRateLimiter\", \"AsyncTTLLRUCache\", \"CacheStats\", \"RateLimiterStats\"]\n```\n\nAsyncRateLimiter: token bucket. rate = tokens per second, burst = max tokens (capacity). acquire(n=1, timeout=None) async. Context manager `async with limiter:` acquires and releases (no release needed for token bucket, but maybe support \"release\" for returning token? Typically token bucket doesn't need release). But context manager just acquires.\n\nImplementation: lazy refill using monotonic clock. Use asyncio.Lock to protect, and asyncio.Condition or Event for waiting.\n\nBetter: use `asyncio.Condition` with a lock so waiters get notified when tokens refill. But refill is time-based, not event-based; so waiters need to be woken at the time when tokens become available. Approach: compute wait time until enough tokens, then `asyncio.sleep(wait)` while holding... Actually simplest robust approach:\n\n```python\nasync def acquire(self, tokens: int = 1, timeout: float | None = None) -> float:\n    ...\n    loop = asyncio.get_running_loop()\n    deadline = None if timeout is None else loop.time() + timeout\n    async with self._lock:\n        while True:\n            self._refill()\n            if self._tokens >= tokens:\n                self._tokens -= tokens\n                self._acquired += 1\n                return 0.0\n            # compute wait\n            need = tokens - self._tokens\n            wait = need / self._rate\n            if deadline is not None:\n                remaining = deadline - loop.time()\n                if remaining <= 0:\n                    raise TimeoutError(...)\n                wait = min(wait, remaining)\n            await asyncio.sleep(wait)  # inside lock? that blocks others\n```\n\nHolding the lock during sleep serializes waiters — that's actually fine and gives FIFO-ish fairness, but it blocks other acquires. Better: release lock while sleeping, then re-acquire. But then fairness is not guaranteed. A common approach: use a Condition and notify at the right time via a scheduled task. Let me do a cleaner approach: use `asyncio.Condition`, and a background refiller? Hmm, background task requires lifecycle management.\n\nAlternative clean approach: compute wait, sleep outside lock, then retry. Use a deque of waiters for fairness? Let's keep it reasonably simple but correct: use Condition with a \"virtual time\" approach.\n\nActually a neat trick: use `asyncio.Condition` and have each waiter compute its own wake time; after sleeping, re-check. To avoid thundering herd, we can use a \"reservation\" approach: each acquirer reserves tokens by allowing negative token count (debt). That gives FIFO fairness naturally:\n\n```python\nasync def acquire(self, tokens=1, timeout=None):\n    async with self._lock:\n        self._refill()\n        # reserve: allow tokens to go negative\n        self._tokens -= tokens\n        self._reserved += tokens\n        while self._tokens < 0:\n            wait = -self._tokens / self._rate\n            ...\n            await asyncio.sleep(wait)  # hold lock? \n            self._refill()\n```\n\nHmm, holding the lock while sleeping means only one waiter progresses at a time, but since reservations are FIFO-ish by lock acquisition order, and each sleeps exactly the needed time... Actually with reservation approach, if we hold the lock during sleep, then waiters are serialized: waiter A reserves 1 token, sleeps until available, consumes; then waiter B enters, refills, sees negative? No — after A consumed, tokens back to ~0, B reserves 1 → negative, sleeps. That's effectively serialized, which is correct behavior for rate limiting but each waiter waits its own time. That's fine and simple. But holding the lock during sleep blocks `try_acquire`/`stats`? Stats can be lock-free-ish.\n\nBetter: don't hold lock during sleep; instead compute the sleep time under lock, release, sleep, re-acquire and retry. With reservation, the retry loop is simple:\n\n```python\nasync def acquire(self, tokens=1, timeout=None):\n    if tokens <= 0: raise ValueError\n    loop = asyncio.get_running_loop()\n    deadline = None if timeout is None else loop.time() + timeout\n    async with self._lock:\n        while True:\n            self._refill()\n            if self._tokens >= tokens:\n                self._tokens\n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 145,
+        "completion_tokens": 1600,
+        "total_tokens": 1745,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1105
+        }
+      },
+      "prompt_tokens": 145,
+      "completion_tokens": 1600,
+      "total_s": 14.7,
+      "ttft_s": 0.53,
+      "decode_s": 14.17,
+      "wall_prefill_tps": 273.4,
+      "wall_decode_tps": 112.93,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6880,
+      "gpu_peak_temp_c": 66,
+      "gpu_peak_power_w": 87.6,
+      "ram_used_gib": 24.22,
+      "ram_avail_gib": 5.5,
+      "engine_rss_mib": 12545.5,
+      "os_disk_read_mb": 0.01
+    },
+    "speed_prose": {
+      "content": "雪是橫著落的。\n\n它不是飄，是被風撕成碎片、狠狠摔在石面上的冰屑。鐘樓頂端的銅欄杆早已結了一層青白，年輕的鍊金術師把左手按在上面，指尖立刻被黏住，皮肉撕開時有一種麻木的痛快。她數了三次呼吸——不是為了取暖，是為了計時。\n\n懷錶攤在她膝上的絨布裡，直徑不過一寸，外殼是墜過星雨的隕鐵，此刻卻燙得像剛離火的爐壁。錶蓋內側刻著十二道細如髮絲的星軌，每一道都該對應塔頂主齒輪的一枚咬合點。今夜子時，天穹會把一整條銀河的光壓進這道門；錯半分，懷錶會在她掌心炸開，或者更糟——把時間本身咬斷。\n\n「三分。」她咬著牙唸出來，聲音一出口就被風吞掉。\n\n她抽出調校針。針是白銀的，尖端淬過月涎，在燈下泛出一種病態的乳光。第一枚齒輪在指腹下微微抵抗，像動物的牙關。她轉了七度，聽見「喀」的一聲——那是金屬彼此承認的聲音，清脆、乾淨，穿過風雪的嘶吼直刺進耳膜。與此同時，塔身深處傳來巨大的共鳴，那是計時機構在回應她，整座鐘樓像一隻被喚醒的野獸，在雪夜裡顫了一下。\n\n雪落進懷錶 opened 的殼裡，遇熱即化成白霧。霧氣纏上她的睫毛，讓她的視線碎成一片濕潤的光斑。她抹了一把，睫毛上結的冰渣掉進眼睛，刺痛。她不去管。\n\n「兩分。」\n\n第二道星軌偏了。她的心猛地一沉——偏差在第四與第五軌之間，正是黃道上最脆弱的那一段，古書上寫著「此处容不得第二次修正」。她的右手開始抖。不是冷。是恐懼。她閉眼，把調校針抵在自己頸側的脈搏上，讓針尖跟著血流的節律走。抖動，心跳，抖動，心跳——然後她找到了一個頻率，那個頻率與塔鐘的擺錘重合。\n\n她轉了三度。極慢。慢到能感覺銀針與齒輪摩擦時的細微阻力，慢到能聞見自己唇上血的鐵鏽味。\n\n「喀。」\n\n「一分。」\n\n風忽然停了半息。世界靜得詭異，只餘塔頂銅鈴在餘震中發出細碎的叮嚀。就是這一息。她的左手探進袖袋，取出最後一件東西——一小片封在琉璃裡的星屑，那是她父親留下的、唯一沒能帶出火場的東西。她把星屑按在懷錶的樞軸上。\n\n琉璃碎裂。星屑融化，像一滴落進深水的月光。\n\n懷錶亮了。不是刺眼的亮，是從內部滲出來的、缓慢呼吸的銀藍，穿過她的指縫，把積雪照成一整片淺海。十二道星軌同時對齊，發出一聲幾乎聽不見的、如絲線繃斷的清響。\n\n她跌坐在地，喘不上氣。\n\n然後，零點。\n\n第一聲鐘響從她腳下升起，穿過骨頭，穿過牙齒。懷錶在她掌心劇烈震顫，銀藍的光與鐘聲同頻脈動，指針開始逆轉——不是倒回時間，而是指向了某個她从未見過的方向。\n\n她笑出來，眼裡全是雪水。",
+      "reasoning": "The user wants a Chinese (traditional, given they wrote in traditional characters) fantasy scene, ~750-900 characters, detailed sensory imagery: light/shadow, metal gear sounds, wind and snow tactile, tense pacing. Young alchemist at top of great clock tower on a blizzard night, completing calibration of \"Starlight Pocket Watch\" in the last three minutes before midnight bell.\n\nLet me write it with rich imagery. Aim ~850 characters. Let me craft carefully with three-minute countdown structure.\n\nI'll write in traditional Chinese. Let's produce good prose.\n\nLet me draft:\n\n---\n\n雪是橫着落的。\n\n... structure by countdown: 三分鐘、兩分鐘、一分鐘、三十秒、零點。\n\nInclude alchemy details: 星輝懷錶 needs 星辰銀、月涎、黃道齒輪 alignment; calibration by matching the watch's escapement to the tower bell's resonance; need to align 十二道星軌 with the tower's 主齒輪; risk of over-turning.\n\nAdd sensory: frost on fingers, bloodshot eyes, breath, blood on lips bitten, gear ticking, copper smell, lantern light refracting, snowflakes melting on hot metal into steam, the golden glow.\n\nTension: a slipped gear tooth, a trembling hand, breathing to steady, using the heartbeat as pendulum.\n\nEnding: at zero, the watch glows, the bell strikes, and the calibration succeeds — the starlight in the watch mirrors the tower's light. Maybe a hint of magic: the watch's hands point to something beyond time.\n\nWord count ~850 Chinese characters. Let me write it well.\n\nI'll be careful not too long. Write roughly 850.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 106,
+        "completion_tokens": 1170,
+        "total_tokens": 1276,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 369
+        }
+      },
+      "prompt_tokens": 106,
+      "completion_tokens": 1170,
+      "total_s": 12.29,
+      "ttft_s": 0.62,
+      "decode_s": 11.67,
+      "wall_prefill_tps": 171.0,
+      "wall_decode_tps": 100.25,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6880,
+      "gpu_peak_temp_c": 70,
+      "gpu_peak_power_w": 98.4,
+      "ram_used_gib": 24.71,
+      "ram_avail_gib": 5.01,
+      "engine_rss_mib": 12790.5,
+      "os_disk_read_mb": 0.0
+    },
+    "prefill_4k": {
+      "content": "紅寶石備用發條的出廠編號為「RB-8942-K」，存放於北翼藏書閣第三層暗格。",
+      "reasoning": "The answer: RB-8942-K, stored in 北翼藏書閣第三層暗格.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 5324,
+        "completion_tokens": 59,
+        "total_tokens": 5383,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      },
+      "prompt_tokens": 5324,
+      "completion_tokens": 59,
+      "total_s": 3.0,
+      "ttft_s": 2.4,
+      "decode_s": 0.6,
+      "wall_prefill_tps": 2217.9,
+      "wall_decode_tps": 98.0,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6880,
+      "gpu_peak_temp_c": 66,
+      "gpu_peak_power_w": 82.4,
+      "ram_used_gib": 25.12,
+      "ram_avail_gib": 4.6,
+      "engine_rss_mib": 12986.3,
+      "os_disk_read_mb": 0.03
+    }
+  }
+}
