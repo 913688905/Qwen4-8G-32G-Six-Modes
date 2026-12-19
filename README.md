@@ -2,6 +2,10 @@
 
 **从这里选版本**　[下载新版 RC2](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/download/v2.0.0-rc.2/Qwen4Local-20261219-rc2-repro-v6.zip) · [校验文件](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/download/v2.0.0-rc.2/Qwen4Local-20261219-rc2-repro-v6.zip.sha256) · [发布说明](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/tag/v2.0.0-rc.2) · [上期视频的旧版指南](README-v1.md)
 
+> **[第一次下载？跟着 RC2 复现指南实测](docs/REPRODUCE-RC2.md)**
+>
+> 没装模型也能用[只读计算示例](docs/verify_rc2.py)和上方原始 ZIP 核对 106 个文件，重算视频中的 15.48%、18.19% 和封面那组 6.59%。装好引擎后，可按六模式逐项验收。指南还提供④的本机对照命令、日志检查和结果记录表。②④同样需要 Strata 分词环境。
+
 这次把旧版⑤长上下文和⑥人类对话合为新版 **⑤**，腾出 **⑥** 给桌宠小千。旧版脚本继续留在原路径。新版的程序、配置和复现实验都在 [v2/](v2/README_先讀.md)，请分开安装与启动。
 
 | 版本 | 从哪里开始 | 适用场景 |
