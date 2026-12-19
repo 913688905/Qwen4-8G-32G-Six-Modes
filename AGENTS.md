@@ -1,7 +1,9 @@
 # AGENTS.md — AI Agent / MCP 客戶端操作手冊
 
+> **以下規則僅適用於 v1。** 操作 v2 時請依[新版入口](v2/Qwen4Local-RC2/README.md)及[新版依賴](v2/Qwen4Local-RC2/NOTICE.md)。兩版的模式編號、連接埠與啟動方式不同。
+
 > **本檔案為機器可讀的結構化指引。**  
-> 人類請改閱 `README.md`；復刻指南見 `REPRODUCE.md`。
+> 人類請改閱 [舊版說明](README-v1.md)；復刻指南見 `REPRODUCE.md`。
 
 ---
 

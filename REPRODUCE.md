@@ -1,5 +1,7 @@
 # REPRODUCE.md — 完整復刻指南
 
+> **這份指南僅對應 v1。** 本期影片請看 [v2 復現步驟](v2/reproduce/README.md)和[對照資料](v2/reproduce/results.md)。
+
 > **如何一步步復現本倉庫的 6+1 大模式與全部測試數據**
 
 ---

@@ -1,0 +1,14 @@
+.venv/
+runtime/
+office/
+*.dpapi
+.env*
+__pycache__/
+artifacts/*
+!artifacts/kit_20261216/
+artifacts/kit_20261216/*
+!artifacts/kit_20261216/vendor/
+artifacts/kit_20261216/vendor/*
+!artifacts/kit_20261216/vendor/0.8.0.files.json
+avatars/*/*
+!avatars/*/README.txt

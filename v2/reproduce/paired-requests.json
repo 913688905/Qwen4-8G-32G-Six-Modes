@@ -1,0 +1,190 @@
+{
+ "s3_base_c": [
+  {
+   "key": "walk",
+   "ok": true,
+   "prompt": 50,
+   "generated": 512,
+   "seconds": 6.766,
+   "ttft": 0.485,
+   "visible": 0.485
+  },
+  {
+   "key": "plan",
+   "ok": true,
+   "prompt": 49,
+   "generated": 512,
+   "seconds": 7.094,
+   "ttft": 0.469,
+   "visible": 0.469
+  },
+  {
+   "key": "key",
+   "ok": true,
+   "prompt": 102030,
+   "generated": 7,
+   "seconds": 53.437,
+   "ttft": 53.281,
+   "visible": 53.281
+  },
+  {
+   "key": "math",
+   "ok": true,
+   "prompt": 57,
+   "generated": 19,
+   "seconds": 0.828,
+   "ttft": 0.609,
+   "visible": 0.781
+  },
+  {
+   "key": "story",
+   "ok": true,
+   "prompt": 54,
+   "generated": 512,
+   "seconds": 7.375,
+   "ttft": 0.437,
+   "visible": 0.437
+  }
+ ],
+ "s3_320_c": [
+  {
+   "key": "walk",
+   "ok": true,
+   "prompt": 50,
+   "generated": 512,
+   "seconds": 6.922,
+   "ttft": 0.547,
+   "visible": 0.547
+  },
+  {
+   "key": "plan",
+   "ok": true,
+   "prompt": 49,
+   "generated": 512,
+   "seconds": 7.078,
+   "ttft": 0.5,
+   "visible": 0.5
+  },
+  {
+   "key": "key",
+   "ok": true,
+   "prompt": 102030,
+   "generated": 7,
+   "seconds": 42.109,
+   "ttft": 41.937,
+   "visible": 41.937
+  },
+  {
+   "key": "math",
+   "ok": true,
+   "prompt": 57,
+   "generated": 19,
+   "seconds": 0.86,
+   "ttft": 0.641,
+   "visible": 0.86
+  },
+  {
+   "key": "story",
+   "ok": true,
+   "prompt": 54,
+   "generated": 512,
+   "seconds": 6.844,
+   "ttft": 0.438,
+   "visible": 0.438
+  }
+ ],
+ "b4r_1152_c": [
+  {
+   "key": "walk",
+   "ok": true,
+   "prompt": 50,
+   "generated": 512,
+   "seconds": 8.75,
+   "ttft": 0.406,
+   "visible": 0.406
+  },
+  {
+   "key": "plan",
+   "ok": true,
+   "prompt": 49,
+   "generated": 512,
+   "seconds": 7.656,
+   "ttft": 0.391,
+   "visible": 0.391
+  },
+  {
+   "key": "key",
+   "ok": true,
+   "prompt": 102030,
+   "generated": 7,
+   "seconds": 26.047,
+   "ttft": 25.938,
+   "visible": 25.938
+  },
+  {
+   "key": "math",
+   "ok": true,
+   "prompt": 57,
+   "generated": 19,
+   "seconds": 0.875,
+   "ttft": 0.672,
+   "visible": 0.875
+  },
+  {
+   "key": "story",
+   "ok": true,
+   "prompt": 54,
+   "generated": 512,
+   "seconds": 8.219,
+   "ttft": 0.485,
+   "visible": 0.485
+  }
+ ],
+ "b4r_320_c": [
+  {
+   "key": "walk",
+   "ok": true,
+   "prompt": 50,
+   "generated": 512,
+   "seconds": 7.891,
+   "ttft": 0.391,
+   "visible": 0.391
+  },
+  {
+   "key": "plan",
+   "ok": true,
+   "prompt": 49,
+   "generated": 512,
+   "seconds": 7.265,
+   "ttft": 0.359,
+   "visible": 0.359
+  },
+  {
+   "key": "key",
+   "ok": true,
+   "prompt": 102030,
+   "generated": 7,
+   "seconds": 18.094,
+   "ttft": 17.985,
+   "visible": 17.985
+  },
+  {
+   "key": "math",
+   "ok": true,
+   "prompt": 57,
+   "generated": 19,
+   "seconds": 0.86,
+   "ttft": 0.672,
+   "visible": 0.86
+  },
+  {
+   "key": "story",
+   "ok": true,
+   "prompt": 54,
+   "generated": 512,
+   "seconds": 8.062,
+   "ttft": 0.406,
+   "visible": 0.406
+  }
+ ]
+}

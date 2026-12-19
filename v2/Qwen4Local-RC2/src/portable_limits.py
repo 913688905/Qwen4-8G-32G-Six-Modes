@@ -1,0 +1,16 @@
+"""Mode 6 cold-start floors. These apply at different stages of admission."""
+
+ENGINE_RAM_GIB = 17.5
+ENGINE_COMMIT_GIB = 22
+TOKENIZER_RAM_GIB = 18
+TOKENIZER_COMMIT_GIB = 23
+IMAGE_RAM_GIB = 18
+IMAGE_COMMIT_GIB = 24
+VRAM_MIB = 4580
+VRAM_32K_MIB = 5050
+
+# The private panel counts tokens in a bounded process before starting the engine.
+CHAT_RAM_GIB = max(ENGINE_RAM_GIB, TOKENIZER_RAM_GIB)
+CHAT_COMMIT_GIB = max(ENGINE_COMMIT_GIB, TOKENIZER_COMMIT_GIB)
+VIEW_RAM_GIB = max(CHAT_RAM_GIB, IMAGE_RAM_GIB)
+VIEW_COMMIT_GIB = max(CHAT_COMMIT_GIB, IMAGE_COMMIT_GIB)

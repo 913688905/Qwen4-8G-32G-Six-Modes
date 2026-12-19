@@ -1,0 +1,31 @@
+{
+  "directories": {
+    "@ENGINE": "--engine",
+    "@STRATA": "--strata",
+    "@DATA": "--assets",
+    "@BASALT": "artifacts/kit_20261216/vendor/basalt-v0.8.0-windows-x64"
+  },
+  "paths": [
+    "@BASALT",
+    "@BASALT/bin/basalt.exe",
+    "@DATA/basalt/models/Qwen4-35B-A3B-NVFP4.basalt",
+    "@DATA/strata/models/qwen4-35b-a3b-gsq-iq3/trunk40-GSQ-RCO-IQ3_XXS.gguf",
+    "@DATA/strata/models/qwen4-35b-a3b-iq4xs/trunk40-UD-IQ4_XS.gguf",
+    "@DATA/strata/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+    "@DATA/strata/models/qwen4-35b-a3b/expert-profile-40x256.bin",
+    "@DATA/strata/models/qwen4-35b-a3b/mmproj-BF16.gguf",
+    "@DATA/strata/models/qwen4-35b-a3b/mtp-rt-q2-vocab-1207",
+    "@DATA/strata/models/qwen4-35b-a3b/qwen4-35b-a3b-dflash2.q4_0-selq4.pack",
+    "@DATA/strata/packs/qwen4-35b-a3b-gsq-rco-iq3_xxs",
+    "@DATA/strata/packs/qwen4-35b-a3b-gsq-rco-iq3_xxs/tokenizer",
+    "@DATA/strata/packs/qwen4-35b-a3b-ud-iq4_xs",
+    "@DATA/strata/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer",
+    "@ENGINE",
+    "@ENGINE/strata-vision.exe",
+    "@ENGINE/strata.exe",
+    "@STRATA/terminal/current",
+    "@STRATA/terminal/current/python/python.exe",
+    "@STRATA/terminal/current/serve/server.py",
+    "@STRATA/terminal/current/tools/strata_tokenizer.py"
+  ]
+}

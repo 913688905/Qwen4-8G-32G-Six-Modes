@@ -1,0 +1,2 @@
+# Keep the replay inputs and reference documents byte-for-byte as shipped.
+* -text !eol

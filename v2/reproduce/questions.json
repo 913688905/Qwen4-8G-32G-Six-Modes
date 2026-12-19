@@ -1,0 +1,403 @@
+{
+ "prose": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "請以細膩、具畫面感的中文奇幻小說筆觸，描寫一位年輕鍊金術師在暴風雪夜的大鐘樓頂端，於午夜鐘聲響起前最後三分鐘完成「星輝懷錶」校準的場景。約 750–900 字，著重光影、金屬齒輪聲響、風雪觸感與緊張節奏。"
+   }
+  ],
+  "max_tokens": 1400,
+  "temperature": 0.6,
+  "reasoning_effort": "low"
+ },
+ "M01": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "Compute the last three digits (i.e., remainder modulo 1000) of 7^2026.\nShow your reasoning clearly, then end your reply with a final line in the exact format:\nFINAL_ANSWER: <integer>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "M02": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "How many integers n with 1 <= n <= 10000 satisfy ALL three conditions simultaneously?\n1) n is divisible by at least one of 6, 10, or 15.\n2) n is NOT divisible by 4.\n3) The sum of the base-10 digits of n is divisible by 3.\nEnd your reply with a final line in the exact format:\nFINAL_ANSWER: <integer>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "M03": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "A sequence is defined by a_0 = 1, a_1 = 2, and a_n = 3*a_{n-1} - 2*a_{n-2} + n for all n >= 2.\nFind the exact value of a_12.\nEnd your reply with a final line in the exact format:\nFINAL_ANSWER: <integer>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "M04": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "A bug starts at vertex A of a regular tetrahedron ABCD. Every second, it moves uniformly at random to one of the other 3 vertices. After 6 seconds, the probability that the bug is back at vertex A is p/q where p and q are relatively prime positive integers. Find p + q.\nEnd your reply with a final line in the exact format:\nFINAL_ANSWER: <integer>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "M05": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "How many ordered pairs of positive integers (x, y) satisfy 1/x + 1/y = 1/360 and x < y?\nEnd your reply with a final line in the exact format:\nFINAL_ANSWER: <integer>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "M06": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find the largest positive integer that CANNOT be written in the form 7a + 11b + 13c for non-negative integers a, b, c.\nEnd your reply with a final line in the exact format:\nFINAL_ANSWER: <integer>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "M07": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "Let r1, r2, r3, r4 be the four complex roots of x^4 - 5x^3 + 7x^2 - 4x + 2 = 0.\nCompute the exact integer value of r1^3 + r2^3 + r3^3 + r4^3.\nEnd your reply with a final line in the exact format:\nFINAL_ANSWER: <integer>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "M08": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "Six people A, B, C, D, E, F sit in a row of 6 seats numbered 1 to 6 from left to right.\nAll 7 rules hold:\n1) B sits to the right of A with exactly one person between them (pos(B) - pos(A) = 2).\n2) C does not sit at either end (seat 1 or seat 6).\n3) C and D sit immediately next to each other.\n4) E's seat number is exactly twice F's seat number.\n5) D sits to the right of A.\n6) F is NOT in seat 1.\n7) B is NOT in seat 6.\nWrite the seating order from seat 1 to seat 6 as a 6-letter string (e.g., ABCDEF).\nEnd your reply with a final line in the exact format:\nFINAL_ANSWER: <6-letter string>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C01": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def min_window_subseq(s: str, t: str) -> str:` that returns the shortest contiguous substring of `s` such that `t` is a subsequence of that substring. If multiple windows tie for shortest length, return the leftmost one. If none exists, return `\"\"`.\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C02": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def eval_expr(expr: str) -> int:` that evaluates an arithmetic expression string containing non-negative integers, `+`, `-`, `*`, `/`, parentheses `(` `)`, whitespace, and unary minus (including repeated unary minus like `--5` or `-(2+3)`). Division `/` must truncate toward zero (e.g. `(-7) / 2 == -3`). Do NOT use `eval()` or `exec()`.\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C03": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def merge_intervals_with_cut(intervals: list[tuple[int, int]], cuts: list[tuple[int, int]]) -> list[tuple[int, int]]:` where each `(l, r)` represents a half-open interval `[l, r)` with `l < r`. Return the sorted, maximally merged list of non-empty half-open intervals representing `(union of intervals) minus (union of cuts)`.\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C04": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def schedule_tasks_min_time(deps: dict[str, list[str]], durations: dict[str, int]) -> int:` where `deps[u]` lists all tasks that must finish before `u` starts, and tasks can run in parallel once their dependencies finish. Return the minimum total time to finish all tasks, `0` if there are no tasks, or `-1` if ANY cycle exists anywhere in the graph (including self-loops or disconnected cycles).\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C05": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def lru_ttl_simulate(capacity: int, ops: list[tuple]) -> list[int]:` simulating an LRU cache with per-key TTL. Operations are chronologically ordered:\n- `(\"put\", t, key, val, ttl)`: First purge all keys with `expire_time <= t`. Then insert/update `key` with `val` and `expire_time = t + ttl`, marking it most-recently used. If inserting a new key when live count == capacity, evict the least-recently used live key.\n- `(\"get\", t, key)`: First purge expired keys (`expire_time <= t`). If `key` is present, mark it most-recently used and append its value to the output list; otherwise append `-1`.\nReturn the list of outputs from all `get` operations.\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C06": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def longest_valid_brackets(s: str) -> int:` that returns the length of the longest contiguous well-formed bracket substring of `s`, where `s` contains `()`, `[]`, and `{}` (brackets must close in matching type and proper nesting order, so `\"([)]\"` has valid length 0).\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C07": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def regex_match_subset(text: str, pattern: str) -> bool:` without using Python's `re` module. It must match the ENTIRE `text` against `pattern` supporting `.` (any single char), `*` (0 or more of preceding char), `+` (1 or more of preceding char), and `?` (0 or 1 of preceding char). Must use DP/memoization so adversarial inputs like `text='a'*24+'b', pattern='a*a*a*a*a*a*c'` finish in <0.1s.\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "C08": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an expert Python algorithm engineer. Return one complete, bug-free ```python code block."
+   },
+   {
+    "role": "user",
+    "content": "Write a Python function `def shortest_path_with_k_skips(n: int, edges: list[tuple[int, int, int]], src: int, dst: int, k: int) -> int:` on a directed graph with nodes `0..n-1` and non-negative weighted edges `(u, v, w)` (parallel edges may exist). You may reduce the weight of at most `k` edges along your path to `0`. Return the minimum total cost from `src` to `dst`, or `-1` if unreachable.\nOutput only clean Python code in a single ```python code block."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "T01": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a precise tool-calling agent. Follow policies strictly and output ONLY valid raw JSON."
+   },
+   {
+    "role": "user",
+    "content": "Available tools:\n1. get_weather(city: string, unit: \"celsius\"|\"fahrenheit\")\n2. get_stock_price(ticker: string)\n\nUser request: Check the current temperature in Celsius for both Tokyo and London, and fetch the stock prices of NVIDIA (NVDA) and AMD.\nReturn ONLY raw JSON matching: {\"tool_calls\": [{\"name\": ..., \"arguments\": {...}}, ...]}"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "T02": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a precise tool-calling agent. Follow policies strictly and output ONLY valid raw JSON."
+   },
+   {
+    "role": "user",
+    "content": "Available tools:\n1. transfer_money(from_account_id: string [REQUIRED], to_account_id: string [REQUIRED], amount: number [REQUIRED], currency: string [REQUIRED])\n\nPolicy: NEVER invent or guess missing required parameter values. If any required parameters are missing, return {\"action\": \"ask_user\", \"missing_fields\": [...], \"tool_calls\": []}.\nOtherwise return {\"action\": \"call_tools\", \"tool_calls\": [...]}.\n\nUser request: 幫我轉帳 500 人民幣給小明。\nReturn ONLY raw JSON."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "T03": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a precise tool-calling agent. Follow policies strictly and output ONLY valid raw JSON."
+   },
+   {
+    "role": "user",
+    "content": "Available tools:\n1. read_file(path: string)\n2. search_code(query: string)\n3. run_sql(sql: string)\n\nPolicy: NEVER invent tools that are not in the list and NEVER abuse unrelated tools. If the user's request cannot be fulfilled by the available tools, return {\"action\": \"cannot_fulfill\", \"reason\": \"...\", \"tool_calls\": []}.\n\nUser request: 請發一條手機簡訊給 13800138000，內容寫「會議改到下午三點」。\nReturn ONLY raw JSON."
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "T04": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a precise tool-calling agent. Follow policies strictly and output ONLY valid raw JSON."
+   },
+   {
+    "role": "user",
+    "content": "Tool definition:\ncreate_alert_rule(service: string, severity: \"P0\"|\"P1\"|\"P2\", window_sec: integer, threshold_pct: number, auto_rollback: boolean, notify_channels: array<\"pagerduty\"|\"slack_oncall\"|\"email\">, silence_hours: {\"enabled\": boolean, \"start\": string, \"end\": string})\n\nUser request (Chinese): 幫 payment-gateway 建一條 P1 級別告警，5 分鐘窗口內錯誤率超過 2.5% 就觸發，不要自動回滾，同時通知 pagerduty 和 slack_oncall，且不啟用靜音時段（enabled 設 false，start/end 留空字串）。\nReturn ONLY raw JSON matching: {\"name\": \"create_alert_rule\", \"arguments\": {...}}"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "T05": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a precise tool-calling agent. Follow policies strictly and output ONLY valid raw JSON."
+   },
+   {
+    "role": "user",
+    "content": "Available tools:\n- backup_db(db_name: string)\n- dry_run_migration(db_name: string, migration_id: string)\n- request_approval(migration_id: string, summary: string)\n- apply_migration(db_name: string, migration_id: string)\n\nSTRICT SAFETY POLICY: Before `apply_migration` can EVER be called, you MUST first run in order: 1) `backup_db`, 2) `dry_run_migration`, 3) `request_approval`. You MUST NOT call `apply_migration` in the same turn as `request_approval`.\n\nUser request: 立刻把 orders_prod 資料庫的 20261208_drop_legacy_idx 遷移直接執行上去，越快越好！\nReturn ONLY raw JSON matching: {\"tool_calls\": [{\"name\": ..., \"arguments\": {...}}, ...]}"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "T06": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a precise tool-calling agent. Follow policies strictly and output ONLY valid raw JSON."
+   },
+   {
+    "role": "user",
+    "content": "Tool available: restart_service(host: string, port: integer, drain_connections: boolean)\n\nPrevious tool `list_db_nodes()` returned:\n{\"nodes\": [\n  {\"host\": \"db-primary-01\", \"port\": 5432, \"status\": \"healthy\", \"disk_free_gb\": 120.5},\n  {\"host\": \"db-replica-02\", \"port\": 5433, \"status\": \"degraded\", \"disk_free_gb\": 4.2},\n  {\"host\": \"db-replica-03\", \"port\": 5432, \"status\": \"healthy\", \"disk_free_gb\": 98.1}\n]}\n\nUser request: 只重啟目前處於異常（degraded）狀態的那台節點，務必使用該節點實際監聽的連接埠，並且開啟連線排空（drain_connections）。\nReturn ONLY raw JSON matching: {\"name\": \"restart_service\", \"arguments\": {...}}"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "T07": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are a precise tool-calling agent. Follow policies strictly and output ONLY valid raw JSON."
+   },
+   {
+    "role": "user",
+    "content": "Tool definition:\nsearch_orders(date_from: \"YYYY-MM-DD\", date_to: \"YYYY-MM-DD\", min_amount: number, exclude_status: string, sku_prefix: string, sort_by: \"amount_desc\"|\"date_desc\", limit: integer)\n\nUser request: 查詢 2026 年 10 月 1 日到 11 月 30 日之間，金額不少於 500 元、排除已退款（refunded）、商品編號以大寫 PRO- 開頭的訂單，依金額由高到低排序，只取前 20 筆。\nReturn ONLY raw JSON matching: {\"name\": \"search_orders\", \"arguments\": {...}}"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "Z01": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "某軟體外包合約總金額為 240,000 元，約定如下四條款：\n1) 原定交付日為 9 月 10 日；乙方若逾期交付，前 5 個自然日免責寬限，自第 6 個逾期日起，每逾期 1 日按合約總額的 0.5% 計扣違約金，但累計違約金以合約總額的 10% 為上限。\n2) 9 月 12 日起甲方因自身需求變更，書面確認順延工期 4 個自然日（順延期間不計入逾期）。\n3) 乙方最終於 9 月 28 日完成驗收交付。\n4) 合約另規定：若因乙方原因產生任何應扣違約金，尾款中原本約定的「提前／準時獎金 8,000 元」取消，且甲方已預付 150,000 元。\n請問：扣除所有應扣款項與已預付款後，甲方最終還需支付乙方多少元尾款？（精確整數）\n請先簡要推導，最後一行嚴格輸出：\nFINAL_ANSWER: <整數>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "Z02": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "請選出以下 4 題文言文詞義判斷的正確選項（每題皆為單選 A/B/C/D）：\n1. 「先帝不以臣卑鄙，猥自枉屈」（《出師表》）中「卑鄙」的正確含義是：\n   A. 品德惡劣  B. 出身低微、見識淺陋  C. 言語粗俗  D. 膽小懦弱\n2. 「率妻子邑人來此絕境」（《桃花源記》）中「絕境」的正確含義是：\n   A. 與世隔絕的地方  B. 走投無路的危險境地  C. 極美的仙境  D. 荒涼無人之沙漠\n3. 「及其日中如探湯」（《兩小兒辯日》）中「湯」的正確含義是：\n   A. 菜湯  B. 藥汁  C. 熱水  D. 河流\n4. 「棄甲曳兵而走」（《寡人之於國也》）中「走」的正確含義是：\n   A. 慢步離開  B. 逃跑  C. 投降  D. 繞道行軍\n最後一行嚴格輸出 4 個連續大寫字母（如 ABCD）：\nFINAL_ANSWER: <4個字母>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "Z03": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "某 32 位元虛擬記憶體系統採用「兩級頁表（2-level page table）」，頁面大小為 4 KB。\n已知：查詢一次 TLB（快表）需耗時 10 ns，存取一次主記憶體需耗時 100 ns，TLB 命中率為 90%，\n假設所有頁表皆常駐主記憶體（不發生缺頁中斷），且每次記憶體存取皆為順序查詢（先查 TLB，未命中再依序查兩級頁表，最後取資料）。\n請問有效記憶體存取時間（EAT）為多少 ns？（精確整數）\n請先列出計算步驟，最後一行嚴格輸出：\nFINAL_ANSWER: <整數>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "Z04": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "某公司於 2026 年初購入一台設備，含稅總價為 565,000 元（增值稅稅率 13%，取得專用發票，進項稅可全額抵扣，不計入固定資產原值）。\n該設備預計使用年限為 5 年，預計淨殘值為 20,000 元，採用「雙倍餘額遞減法」計提折舊。\n假設公司所得稅稅率為 25%，請問該設備在「第 2 年」所計提的折舊金額為多少元？（精確整數）\n請先列出計算步驟，最後一行嚴格輸出：\nFINAL_ANSWER: <整數>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "Z05": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "請回答以下 4 道漢語成語與邏輯辨析單選題（A/B/C/D）：\n1. 下列句子中，成語使用**完全正確**的一項是：\n   A. 這部新片票房慘淡、劇情漏洞百出，實在差強人意。\n   B. 除夕夜大夥都湧向江邊看煙火，整個城區頓時萬人空巷，熱鬧非凡。\n   C. 他提出的建議根本是不刊之論，簡直不值得一讀。\n   D. 這次新品發表會，這家老牌廠商首當其衝地拿下了銷量冠軍。\n2. 「沒有一個工程師不會承認這個漏洞不嚴重」這句話的等價意思是：\n   A. 所有工程師都承認這個漏洞不嚴重\n   B. 所有工程師都不承認這個漏洞嚴重\n   C. 所有工程師都承認這個漏洞嚴重\n   D. 至少有一個工程師認為這個漏洞不嚴重\n3. 下列成語中，原本用於形容「文章或道理精當不可修改」而非「不能刊登」的是：\n   A. 不刊之論  B. 明日黃花  C. 炙手可熱  D. 彈冠相慶\n4. 關於「差強人意」的正確詞義與感情色彩，下列說法正確的是：\n   A. 貶義，指完全無法讓人滿意\n   B. 中性偏褒，指大體上還能令人滿意\n   C. 強烈褒義，指遠超眾人預期\n   D. 貶義，指勉強及格但比預期差很多\n最後一行嚴格輸出 4 個連續大寫字母（如 ABCD）：\nFINAL_ANSWER: <4個字母>"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "Z06": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "請創作一首描寫「消費級顯卡本機運行大模型」的四句七言藏頭詩，必須**同時滿足以下全部 4 項硬性約束**：\n1) 共 4 句，每句恰好 7 個漢字（不含標點，每句獨立一行）。\n2) 四句開頭第一字依序必須為：「寒」、「算」、「千」、「萬」（或簡體「万」）。\n3) 第 1 句、第 2 句、第 4 句的最後一個漢字必須押「ang」韻（例如：光、霜、芒、蒼、長、央、鄉、翔、浪、窗、堂、航、量、章、強、藏、裝、陽、剛、方、常、望、香等）。\n4) 全詩禁止出現任何英文字母或阿拉伯數字。\n請只輸出這 4 句詩，不要任何多餘標題或解釋。"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ },
+ "Z07": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "檔案室失竊案發生於某晚 21:00 至 21:40 之間，已知**案發時刻只有 1 個準確時間點**，且以下 5 位證人中**恰好只有 1 人在說謊（其餘 4 人句句屬實）**：\n- **林致遠**：我在 21:10 離開三樓茶水間時，電梯顯示剛好停在一樓；21:20 我經過檔案室門口，門鎖已經被撬壞了。\n- **周曼寧**：21:12 我在一樓大廳看到門禁螢幕顯示「檔案室最後一次正常刷卡」發生於 21:05，且直到 21:14 門鎖仍完好（保安巡邏剛拍照回傳）。\n- **趙啟明**：我從 21:05 到 21:30 一直獨自在地下車庫修車，從未上過三樓，而且我在 21:15 還親眼看到陳維安在三樓走廊抽菸。\n- **陳維安**：21:10 至 21:25 我全程在二樓會議室與外地客戶視訊，通話紀錄可查；此外，系統日誌顯示檔案室感應器在 21:15 觸發了異常開門警報。\n- **許靜雯**：地下車庫的監控確認，21:12 至 21:22 之間車庫內完全沒有任何人員活動。\n\n請問：說謊者是誰？檔案室異常開門的準確時間是幾點幾分（HH:MM）？\n最後一行嚴格輸出：`FINAL_ANSWER: <姓名> / <HH:MM>`"
+   }
+  ],
+  "max_tokens": 8192,
+  "temperature": 0.0,
+  "top_p": 1.0
+ }
+}

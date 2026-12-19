@@ -1,0 +1,65 @@
+{
+  "image": {
+    "seconds": 20.497,
+    "timings": {
+      "first_token_s": 14.875,
+      "visible_s": 14.875,
+      "generation_s": 15.297
+    },
+    "usage": {
+      "prompt_tokens": 454,
+      "completion_tokens": 12,
+      "total_tokens": 466,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "window": 8192,
+    "loaded_after": false
+  },
+  "wake": {
+    "seconds": 13.525,
+    "timings": {
+      "first_token_s": 9.891,
+      "visible_s": 9.891,
+      "generation_s": 10.047
+    },
+    "usage": {
+      "prompt_tokens": 155,
+      "completion_tokens": 6,
+      "total_tokens": 161,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "window": 4096,
+    "loaded_after": true
+  },
+  "chat": {
+    "seconds": 1.909,
+    "timings": {
+      "first_token_s": 0.828,
+      "visible_s": 0.828,
+      "generation_s": 0.89
+    },
+    "usage": {
+      "prompt_tokens": 43,
+      "completion_tokens": 3,
+      "total_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "window": 4096,
+    "loaded_after": true
+  }
+}

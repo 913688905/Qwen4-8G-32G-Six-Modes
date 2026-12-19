@@ -1,0 +1,13 @@
+{
+  "port": 18082,
+  "qwen_base": "",
+  "name": "小千",
+  "persona": "像朋友一樣自然地聊天，跟隨使用者的語言，簡短回答。不確定時請直說。",
+  "idle_seconds": 30,
+  "allow_images": false,
+  "allow_search": false,
+  "gpu_reader": false,
+  "release_after_view": true,
+  "voice_text": true,
+  "voice_locale": "zh-TW"
+}
