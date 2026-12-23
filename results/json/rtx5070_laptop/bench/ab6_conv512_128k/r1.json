@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "run_id": "ab6_conv512_128k_r1",
+    "title": "ab6_conv512_128k r1 | 只改 --conversation-cache-mib 5120->512（UP 的口径）",
+    "timestamp": "2026-12-15 22:52:38",
+    "engine_label": "Strata 0.1.79",
+    "quant_label": "GSQ-RCO-IQ3_XXS",
+    "draft_label": "MTP chain-v5",
+    "context_label": "128K",
+    "kv_label": "q4_0",
+    "cold_load_s": 0.0,
+    "base_url": "http://127.0.0.1:8092",
+    "model": "qwen4-35b-a3b-custom-qwen4-abliterated"
+  },
+  "startup": {},
+  "tests": {
+    "warmup": {
+      "content": "我已準備就緒，可以開始協助你處理程式撰寫、除錯與技術說明等任務。請隨時告訴我你的需求，我會直接给出可用的程式碼與說明。\n\n```python\ndef add(a: int, b: int) -> int:\n    return a + b\n```",
+      "reasoning": "The user wants two sentences confirming readiness, and output a Python function. Respond in Traditional Chinese.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 54,
+        "completion_tokens": 82,
+        "total_tokens": 136,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20
+        }
+      },
+      "prompt_tokens": 54,
+      "completion_tokens": 82,
+      "total_s": 2.08,
+      "ttft_s": 0.643,
+      "decode_s": 1.44,
+      "wall_prefill_tps": 84.0,
+      "wall_decode_tps": 57.05,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 57,
+      "gpu_peak_power_w": 63.2,
+      "ram_used_gib": 24.6,
+      "ram_avail_gib": 5.12,
+      "engine_rss_mib": 11592.9,
+      "os_disk_read_mb": 0.0
+    },
+    "speed_code": {
+      "content": "以下是完整、可直接執行的模組（`async_utils.py`），包含 `AsyncRateLimiter` 與 `AsyncTTLLRUCache`，以及文末的 `asyncio.run` 驗證範例。\n\n```python\n\"\"\"\nasync_utils.py — 非同步限流器與 TTL+LRU 快取\n\n需求：Python 3.11+\n用法：\n    python async_utils.py\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass\nfrom types import TracebackType\nfrom typing import Any, Generic, TypeVar\n\n__all__ = [\"AsyncRateLimiter\", \"AsyncTTLLRUCache\", \"CacheStats\"]\n\nK = TypeVar(\"K\")\nV = TypeVar(\"V\")\n\n\n# ======================================================================\n# 1. AsyncRateLimiter — 令牌桶限流器\n# ======================================================================\nclass AsyncRateLimiter:\n    \"\"\"\n    非同步令牌桶（Token Bucket）限流器。\n\n    - rate: 每秒補充的令牌數\n    - burst: 桶容量（最大可囤積的令牌數）\n\n    令牌以「惰性補充」方式計算（不需要背景執行緒/任務），\n    使用 asyncio.Lock 保證并发安全，acquire() 為非阻塞式等待。\n    \"\"\"\n\n    def __init__(self, rate: float, burst: int) -> None:\n        if rate <= 0:\n            raise ValueError(\"rate 必須大於 0\")\n        if burst <= 0:\n            raise ValueError(\"burst 必須大於 0\")\n\n        self.rate: float = rate\n        self.burst: int = burst\n\n        self._tokens: float = float(burst)          # 目前可用令牌\n        self._last_refill: float = time.monotonic() # 上次補充時間\n        self._lock: asyncio.Lock = asyncio.Lock()\n\n    def _refill(self) -> None:\n        \"\"\"依經過時間補充令牌（呼叫前必須持有 _lock）。\"\"\"\n        now = time.monotonic()\n        elapsed = now - self._last_refill\n        if elapsed > 0:\n            self._tokens = min(self.burst, self._tokens + elapsed * self.rate",
+      "reasoning": "The user wants a complete, runnable Python 3.11 module with two async utility classes. Let me write it well with type hints, docstrings, and a demo under `if __name__ == \"__main__\"`.\n\nLet me design:\n\n**AsyncRateLimiter** — token bucket:\n- `rate`: tokens per second (refill rate)\n- `burst`: max tokens (capacity)\n- `acquire(tokens=1, timeout=None)` async, waits until token available\n- async context manager `__aenter__`/`__aexit__`\n- Use `asyncio.Lock` + monotonic clock, compute wait time and `asyncio.sleep`.\n\nImplementation approach: lazy refill. Keep `_tokens` float, `_updated` timestamp. On acquire: refill based on elapsed time, then if tokens >= needed, consume and return; else compute wait = (needed - tokens)/rate, sleep, then loop.\n\nNeed to be careful with concurrent waiters: use a lock to serialize the \"reserve\" step. Better approach: reserve tokens by allowing negative tokens (debt), then wait until balance >= 0. That's a common fair-ish approach. Let's do:\n\n```python\nasync def acquire(self, tokens=1, timeout=None):\n    if tokens <= 0: raise ValueError\n    if tokens > self.burst: raise ValueError\n    deadline = None if timeout is None else loop.time() + timeout\n    async with self._lock:\n        while True:\n            self._refill()\n            if self._tokens >= tokens:\n                self._tokens -= tokens\n                self._stats...\n                return True\n            deficit = tokens - self._tokens\n            wait = deficit / self.rate\n            if deadline is not None:\n                remaining = deadline - loop.time()\n                if remaining <= 0:\n                    return False\n                wait = min(wait, remaining)\n            await asyncio.wait_for(self._sleep(wait), ...)  # hmm\n```\n\nProblem: holding the lock while sleeping blocks others. Better: compute wait, release lock, sleep, re-acquire. But then fairness. A simpler approach: hold lock while sleeping — it serializes but is correct and simple. Actually holding lock while sleeping is fine for correctness; throughput is limited by rate anyway. But it makes the lock held for long durations, and cancellation could be messy. Let's do the \"release lock, sleep, retry\" approach but with a reservation to preserve ordering:\n\nActually a clean approach: reserve tokens (allow going negative), then wait outside the lock until the projected time when balance recovers.\n\n```python\nasync def acquire(self, tokens=1, timeout=None):\n    ...\n    async with self._lock:\n        self._refill()\n        # reserve\n        self._tokens -= tokens\n        # time when tokens will be >= 0 again\n        deficit = -self._tokens\n        ready_at = loop.time() + deficit / self.rate if deficit > 0 else loop.time()\n    # wait outside lock\n    delay = ready_at - loop.time()\n    if delay > 0:\n        await asyncio.sleep(delay)  # but need timeout handling\n```\n\nHmm, but with timeout semantics: if timeout expires, we should refund the reserved tokens. Let's implement:\n\n```python\nasync def acquire(self, tokens=1, timeout=None):\n    if tokens <= 0: raise ValueError(\"tokens must be > 0\")\n    if tokens > self.burst: raise ValueError(...)\n    loop = asyncio.get_running_loop()\n    deadline = None if timeout is None else loop.time() + timeout\n    async with self._lock:\n        self._refill()\n        if self._tokens >= tokens:\n            self._tokens -= tokens\n            self._acquired += 1\n            return True\n        # reserve (may go negative)\n        self._tokens -= tokens\n        deficit = -self._tokens\n        wait = deficit / self.rate\n    if wait > 0:\n        if deadline is None:\n            await asyncio.sleep(wait)\n        else:\n            remaining = deadline - loop.time()\n            if remaining <= 0:\n                async with self._lock:\n                    self._tokens += tokens  # refund\n                return False\n            try:\n                await asyncio.wait_for(asyncio.sleep(wait), timeout=remaining)\n            except TimeoutError:\n                async with self._lock:\n                    self._tokens += tokens\n                return False\n    async with self._lock:\n        self._acquired += 1\n    return True\n```\n\nHmm, but refunding after timeout: tokens were reserved and time passed, so refill would have added tokens anyway. Refunding could over-grant. Actually after sleeping `wait` seconds, the refill would add `wait*rate = deficit` tokens, bringing balance back to original. So refunding `tokens` after the timeout would double count. Let's think: simpler to just not refund but note that the reserved debt persists. Actually if we timeout, we should refund the debt so future acquires aren't penalized... but time has passed and\n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 145,
+        "completion_tokens": 1600,
+        "total_tokens": 1745,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1105
+        }
+      },
+      "prompt_tokens": 145,
+      "completion_tokens": 1600,
+      "total_s": 15.49,
+      "ttft_s": 0.561,
+      "decode_s": 14.93,
+      "wall_prefill_tps": 258.6,
+      "wall_decode_tps": 107.17,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 66,
+      "gpu_peak_power_w": 83.0,
+      "ram_used_gib": 24.69,
+      "ram_avail_gib": 5.03,
+      "engine_rss_mib": 11701.7,
+      "os_disk_read_mb": 0.01
+    },
+    "speed_prose": {
+      "content": "雪是橫著刮的。\n\n鐘樓頂端的風不像風，像一萬片碎冰刀，貼著伊瑟的臉頰割過去。她把凍僵的舌尖抵在上顎，數心里的計數——一百八十下。三分鐘。\n\n她跪在銅鏽斑駁的地面上，膝蓋隔著兩層呢料仍覺發麻。掌心裡躺著那枚「星輝懷錶」：外殼是月白的銀，此刻結了一層薄霜，像被冻住的呼吸。掀開表蓋的瞬間，一線微光從機芯深處滲出來，青白色，顫抖著，在她睫毛上投下細碎的影。那是她被囚進齒輪裡的一顆星——三年前的某个夜晚，她從墜落的流星核心裡抽出這束光，如今它只剩最後一點溫度。\n\n機芯在她指下發出細微的、幾乎是痛楚般的聲響。擒縱叉卡滯了。她咬著牙，把鑷子探進第三層夾板，指尖觸到某一枚齒輪的邊緣——冰的， yet 又帶著體溫般的脈動。\n\n「別抖，別抖。」她對自己的手說。\n\n風忽然灌進鐘樓的拱窗，整座塔像一頭被戳醒的野獸，低低地吼了一聲。她的工作台翻了，工具散落，其中一把螺絲刀沿著斜屋頂滑下去，墜入雪霧，無聲無息。她不去撿。她把手機芯貼向自己的耳朵——世界瞬間褪成一片黑，只剩下金屬的呼吸：滴、答、滴、答。第三十七號齒輪的间隙偏了半分。半分，就是一分鐘的偏差。\n\n她閉眼，用拇指與食指捏住那枚齒輪。皮肉被冰棱割開的觸感傳來，溫熱的血流出来，立刻在她指腹結成一小顆紅珠。她把血抹在齒輪的軸承上——血是導光的，這是煉金術裡最古老、最笨的一條法則。\n\n一百二十下。\n\n齒輪咬合了。一聲極輕的「鏘」，清亮得像瓷器落地未碎。\n\n機芯驟然加速。表殼開始發燙，銀色的表面浮現出流雲般的紋路，那道青白色的光從齒輪縫隙裡溢出，越来越亮，把她滿是雪的行囊照成銀的，把她睫毛上的冰晶照成一整排微型星辰。整座鐘樓被這光托住，懸在暴風雪的中央，像一枚浮在水面上的針。\n\n一百八十下。\n\n她合上表蓋，把懷錶按進鐘樓主軸的凹槽裡。金屬與金屬相觸，發出深沉的一聲共鳴。\n\n然後遠處、城中心的那座大鐘樓，敲響了。\n\n第一聲撞擊穿透雪幕，穿過她的骨頭。與此同時，她掌心的懷錶與之完全同步——星輝轟然綻放，光柱自鐘樓頂端直貫雲層，把風、雪、整座城都照成透明的藍。伊瑟睜著眼，淚水在眼角結成冰，她卻笑了。\n\n她聽見那顆星星在耳邊說：現在，是子夜。",
+      "reasoning": "The user wants a Chinese (traditional) fantasy novel passage, ~750-900 characters, detailed, visual, about a young alchemist on a bell tower in a blizzard night, completing calibration of a \"Starlight Pocket Watch\" in the last three minutes before midnight bell. Focus on light/shadow, metal gear sounds, wind and snow sensation, tense rhythm.\n\nLet me write ~800 characters in Traditional Chinese. Rich imagery. Let me craft.\n\nI'll aim for good literary quality, sensory detail, tension. Maybe count roughly. 750-900 characters is fairly short — need to be dense.\n\nLet me write.\n\nStructure:\n- Wind/snow on tower, cold, the alchemist's frozen fingers\n- The pocket watch, gears, starlight trapped in it\n- Three minutes countdown, tension\n- Final adjustment, midnight bell, the watch ignites with starlight\n- Ending image\n\nWrite with vivid metaphor. Let's produce.\n\nI should count approximately. I'll write about 850 characters. Let me draft carefully and keep it tight.\n\nDraft:\n\n「雪是橫著刮的。」\n\nGood opening. Then continue.\n\nLet me write full text.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 106,
+        "completion_tokens": 985,
+        "total_tokens": 1091,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 259
+        }
+      },
+      "prompt_tokens": 106,
+      "completion_tokens": 985,
+      "total_s": 10.82,
+      "ttft_s": 0.636,
+      "decode_s": 10.18,
+      "wall_prefill_tps": 166.7,
+      "wall_decode_tps": 96.75,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 70,
+      "gpu_peak_power_w": 103.4,
+      "ram_used_gib": 24.84,
+      "ram_avail_gib": 4.88,
+      "engine_rss_mib": 11933.1,
+      "os_disk_read_mb": 0.0
+    },
+    "prefill_4k": {
+      "content": "紅寶石備用發條的出廠編號為「RB-8942-K」，存放於北翼藏書閣第三層暗格。",
+      "reasoning": "The answer: RB-8942-K, stored in 北翼藏書閣第三層暗格.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 5324,
+        "completion_tokens": 59,
+        "total_tokens": 5383,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      },
+      "prompt_tokens": 5324,
+      "completion_tokens": 59,
+      "total_s": 3.07,
+      "ttft_s": 2.466,
+      "decode_s": 0.6,
+      "wall_prefill_tps": 2158.9,
+      "wall_decode_tps": 97.65,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 66,
+      "gpu_peak_power_w": 99.4,
+      "ram_used_gib": 25.38,
+      "ram_avail_gib": 4.34,
+      "engine_rss_mib": 12495.2,
+      "os_disk_read_mb": 0.03
+    }
+  }
+}

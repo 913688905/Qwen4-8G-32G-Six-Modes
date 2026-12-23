@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "run_id": "ab3_async_128k_r1",
+    "title": "ab3_async_128k r1 | 只加 --adapt-async 1 --pool-workers 6（UP 的铁律 2）",
+    "timestamp": "2026-12-15 22:48:41",
+    "engine_label": "Strata 0.1.79",
+    "quant_label": "GSQ-RCO-IQ3_XXS",
+    "draft_label": "MTP chain-v5",
+    "context_label": "128K",
+    "kv_label": "q4_0",
+    "cold_load_s": 0.0,
+    "base_url": "http://127.0.0.1:8092",
+    "model": "qwen4-35b-a3b-custom-qwen4-abliterated"
+  },
+  "startup": {},
+  "tests": {
+    "warmup": {
+      "content": "我已就緒，隨時可以開始。以下是你要的 Python 函數：\n\n```python\ndef add(a: int, b: int) -> int:\n    return a + b\n```",
+      "reasoning": "The user wants two sentences confirming readiness, and output a Python function. Respond in Traditional Chinese.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 54,
+        "completion_tokens": 62,
+        "total_tokens": 116,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20
+        }
+      },
+      "prompt_tokens": 54,
+      "completion_tokens": 62,
+      "total_s": 1.35,
+      "ttft_s": 0.555,
+      "decode_s": 0.79,
+      "wall_prefill_tps": 97.2,
+      "wall_decode_tps": 78.25,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 58,
+      "gpu_peak_power_w": 59.8,
+      "ram_used_gib": 25.01,
+      "ram_avail_gib": 4.71,
+      "engine_rss_mib": 12095.6,
+      "os_disk_read_mb": 0.0
+    },
+    "speed_code": {
+      "content": "# 非同步工具模組：令牌桶限流器 + TTL/LRU 快取\n\n```python\n\"\"\"\nasync_utils.py\n==============\n\n兩個可直接使用的非同步工具類別（Python 3.11+）：\n\n1. ``AsyncRateLimiter``  —— 令牌桶（Token Bucket）限流器\n   * 支援 ``rate``（每秒補充速率）與 ``burst``（桶容量）\n   * 提供 ``acquire()``、``try_acquire()``、非同步 context manager\n   * 使用 ``asyncio.Condition`` 實作公平等待與精確超時\n\n2. ``AsyncTTLLRUCache``  —— 結合 TTL 過期與 LRU 淘汰的非同步快取\n   * 使用 ``OrderedDict`` 維護 LRU 順序、``asyncio.Lock`` 保證協程安全\n   * 提供 ``get`` / ``set`` / ``delete`` / ``stats`` / ``purge_expired``\n   * 支援 ``async with cache:`` 的「讀取—未命中—回寫」模式\n\n僅依賴標準函式庫。\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport time\nfrom collections import OrderedDict\nfrom dataclasses import dataclass, field\nfrom types import TracebackType\nfrom typing import (\n    Any,\n    Callable,\n    Generic,\n    Hashable,\n    Mapping,\n    TypeVar,\n)\n\n__all__ = [\n    \"AsyncRateLimiter\",\n    \"AsyncTTLLRUCache\",\n    \"CacheStats\",\n]\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n_EPSILON = 1e-9  # 浮點比較容差\n\n\n# =============================================================================\n# 1. AsyncRateLimiter —— 令牌桶限流器\n# =============================================================================\nclass AsyncRateLimiter:\n    \"\"\"令牌桶（Token Bucket）非同步限流器。\n\n    桶以 ``rate`` 個 token / 秒的速度補充，最多累積 ``burst`` 個。\n    呼叫端透過 ``await limiter.acquire()`` 取得權限；桶內不足時會自動等待，\n    因此可同時達成「平滑節流」與「允許短暫",
+      "reasoning": "The user wants a complete, runnable Python 3.11 module with two async utility classes. Let me write it well with type hints, docstrings, and a demo under `if __name__ == \"__main__\"`.\n\nLet me design:\n\n**AsyncRateLimiter** — token bucket:\n- `rate`: tokens per second (refill rate)\n- `burst`: max tokens (capacity)\n- `acquire(tokens=1, timeout=None)` async, waits until tokens available\n- async context manager `__aenter__`/`__aexit__`\n- Also maybe `try_acquire()`, `available` property.\n\nImplementation: use monotonic clock, lazy refill computation. Use `asyncio.Lock` to protect state and an `asyncio.Event` or per-waiter futures. Simplest correct approach: maintain `_tokens` float and `_updated` timestamp; on acquire, refill, if tokens >= needed, consume and return; else compute sleep time and `await asyncio.sleep(...)`, then loop. But that's not fair — multiple waiters may wake simultaneously. Better: use a condition-like approach with `asyncio.Condition`? Actually a clean approach: use `asyncio.Lock` + `asyncio.Event` where the event is set when tokens available. But with multiple waiters needing different amounts, an Event broadcast works: when tokens refill enough, set event; waiters wake and re-check.\n\nLet me implement with `asyncio.Condition` — clean and fair-ish:\n\n```python\nclass AsyncRateLimiter:\n    def __init__(self, rate: float, burst: int | None = None, *, clock=..., monotonic=time.monotonic):\n        ...\n        self._cond = asyncio.Condition()\n        self._tokens = float(burst)\n        self._last = monotonic()\n```\n\nCareful: creating `asyncio.Condition()` in `__init__` outside a running loop is fine in 3.10+ (no loop param). Good for 3.11.\n\nRefill logic:\n```python\ndef _refill(self) -> None:\n    now = self._monotonic()\n    elapsed = now - self._last\n    if elapsed > 0:\n        self._tokens = min(self._capacity, self._tokens + elapsed * self._rate)\n        self._last = now\n```\n\nacquire:\n```python\nasync def acquire(self, tokens: float = 1.0, timeout: float | None = None) -> bool:\n    if tokens <= 0: raise ValueError\n    if tokens > capacity: raise ValueError\n    deadline = None if timeout is None else loop.time() + timeout\n    async with self._cond:\n        while True:\n            self._refill()\n            if self._tokens >= tokens - _EPS:\n                self._tokens -= tokens\n                self._acquired += 1\n                return True\n            need = tokens - self._tokens\n            wait = need / self._rate\n            if deadline is not None:\n                remaining = deadline - self._loop.time()\n                if remaining <= 0: return False\n                wait = min(wait, remaining)\n            try:\n                await asyncio.wait_for(self._cond.wait(), wait)\n            except asyncio.TimeoutError:\n                # re-check once more\n                self._refill()\n                if self._tokens >= tokens - EPS:\n                    self._tokens -= tokens\n                    return True\n                return False\n```\n\nHmm, `asyncio.wait_for(self._cond.wait(), wait)` — on timeout, wait_for cancels the inner task; the condition lock release... `Condition.wait` handles cancellation properly (it re-acquires the lock and re-raises). Actually in CPython, `Condition.wait` uses a finally block that releases the lock. Let me check: \n\n```python\nasync def wait(self):\n    ...\n    fut = self._loop.create_future()\n    self._waiters.append(fut)\n    try:\n        await fut\n    finally:\n        self._waiters.remove(fut)  # actually uses try/finally\n        self.release()\n```\nIn 3.11 implementation:\n```python\nasync def wait(self):\n    if not self.locked():\n        raise RuntimeError('cannot wait on un-acquired lock')\n    fut = self._loop.create_future()\n    self._waiters.append(fut)\n    try:  # # no coverage here, see out of the try\n        await fut\n        if not self._waiters:\n            raise RuntimeError(...)\n    finally:\n        self._waiters.remove(fut)\n        self.release()\n    return True\n```\nYes, cancellation-safe. Good.\n\nBut there's a subtlety: `wait_for` with a timeout that expires — the waiter is removed, fine.\n\nAlso need a notifier: when tokens are consumed, other waiters may not need notification. But when someone calls `set_rate` or `reset`, notify all. Also, waiters waiting for tokens: they only wake on notify. Since tokens\n\nI have thought about this long enough; time to give my answer.\n",
+      "reasoning_truncated": true,
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 145,
+        "completion_tokens": 1600,
+        "total_tokens": 1745,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1105
+        }
+      },
+      "prompt_tokens": 145,
+      "completion_tokens": 1600,
+      "total_s": 15.39,
+      "ttft_s": 0.626,
+      "decode_s": 14.77,
+      "wall_prefill_tps": 231.7,
+      "wall_decode_tps": 108.35,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 66,
+      "gpu_peak_power_w": 92.0,
+      "ram_used_gib": 25.16,
+      "ram_avail_gib": 4.55,
+      "engine_rss_mib": 12212.8,
+      "os_disk_read_mb": 0.01
+    },
+    "speed_prose": {
+      "content": "風雪像千萬根淬冷的銀針，斜斜扎進鐘樓頂端的每一道裂縫。伊恩的睫毛結了霜，每一次眨眼都發出細碎的、幾乎聽不見的「鏘」聲——那是冰晶在眼睫上碎裂。他把手套咬在齒間，騰出兩隻凍到失去知覺的手。\n\n懷錶攤開在他膝上，像一小片墜落的夜空。殼內不是機械，而是一縷被封在藍水晶裡的星輝：那是他七個夜晚收集來的東西，此刻正躁動地掙扎，把光斑撞得四處亂飛，在銅質機芯上投出跳躍的、鬼火般的影子。整面胸懷表盤因此明滅不定，把他的鼻樑、他的下唇、他咬緊的牙，切成一片一片破碎的白。\n\n「三分鐘。」他數著遠處城區 still 沉睡的鐘塔殘響，指尖摸上第一枚調速齒。\n\n指腹一碰就黏住了——銅齒結了薄冰。他呵氣，白霧立刻被風扯走。他改用體溫：把懷錶塞進衣襟，貼著心口，讓血熱去融那層霜。心跳撞著機芯，與齒輪的震動混成一種奇怪的雙重節律。三十秒後他重新取出它，錶殼溫熱，像剛從誰懷裡搶來的活物。\n\n「兩分鐘。」\n\n星輝察覺了將要發生的事，開始加速。藍光透 his 指縫，照亮雪粒，於是每一片飛雪都成了懸浮的塵埃、墜落的星屑。伊恩閉上眼，改用聽覺。這是他真正擅長的：聽金屬。\n\n主發條盒在說話——低而穩，像地底的河。擒縱叉在說話——脆而急，像冰面開裂。而逃逸輪的每一次跳脫，都該落在同一個刻度上。 presently 它偏了。快。快了半息。\n\n他摸出計時銀針，用針尖挑開擺輪遊絲外樁。銀針太滑，他滑了一下，針尖刮過夾板，發出一聲細長的、幾乎是痛叫的「吱——」。星輝劇烈閃爍，一瞬間整個鐘樓頂都被照亮，把風雪裡飛舞的白照成金色，也把他自己的影子投在積雪的牆上——巨大、顫抖、像一只掙扎的鳥。\n\n「別怕，」他對懷錶說，也對他說，「就一下。」\n\n他呼吸，把呼吸放慢到與擺輪同拍：吸，擺；吐，擺。然後在吐盡的那一瞬，針尖輕推遊絲。\n\n一絲，只一絲。\n\n「一分鐘。」\n\n音聲回來了。擒縱叉重新咬回同一個刻度，「答、答、答」，與遠方城鎮 clocks 的準備聲開始同步。星輝安靜下來，不再亂撞，只是穩定地、溫柔地亮，像被安撫的呼吸。伊恩的凍指已經看不清楚，他只能靠觸感確認：錶殼的震動與他的脈搏一致。\n\n「十、九、八……」\n\n他扣上錶蓋。藍光被關進密封的水晶裡，只剩一線微芒從縫隙漏出，貼著他掌心的舊疤。\n\n「三、二、一——」\n\n大鐘的第一擊砸下來。整座鐘樓震動，積雪從簷口整片滑落，發出沉悶的、avalanche 般的轟然。伊恩在劇烈的晃動中站穩，把懷錶高舉向風雪。\n\n光從錶殼裡湧出，不再是鬼火，而是一道筆直的、藍白色的柱，刺穿暴風雪，把整座城的雪照成靜止的、發光的塵。\n\n他笑了。牙齒還在打顫，但那是別的緣故。",
+      "reasoning": "The user wants a Chinese fantasy scene, ~750-900 characters (Chinese characters presumably), detailed, visual, about a young alchemist on a bell tower in a blizzard, calibrating a \"Starlight Pocket Watch\" in the last three minutes before midnight bell. Focus on light/shadow, metal gear sounds, wind/snow tactile, tense rhythm.\n\nLet me write it well. Aim ~850 characters. Let's craft vivid prose.\n\nI'll write with sensory detail: frost, brass, gears, aurora/starlight captured in the watch, mercury of starlight, calibration with a tuning fork or astrolabe, the bell tower, tension.\n\nLet me produce roughly 800-900 Chinese characters. Count approximately. I'll write maybe 6-8 paragraphs.\n\nWrite it.\n\nDraft:\n\n「風雪像千萬枚冰冷的針……」\n\nLet me be careful to make it flow and be beautiful. I'll include time markers: 三分鐘、兩分鐘、一分鐘、十秒.\n\nLet me write.\n\nFinal output in Traditional Chinese (user wrote in Traditional). Yes, use Traditional.\n\nLength: aim ~850 chars.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 106,
+        "completion_tokens": 1134,
+        "total_tokens": 1240,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 253
+        }
+      },
+      "prompt_tokens": 106,
+      "completion_tokens": 1134,
+      "total_s": 11.68,
+      "ttft_s": 0.577,
+      "decode_s": 11.1,
+      "wall_prefill_tps": 183.7,
+      "wall_decode_tps": 102.18,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 71,
+      "gpu_peak_power_w": 105.3,
+      "ram_used_gib": 25.35,
+      "ram_avail_gib": 4.37,
+      "engine_rss_mib": 12453.4,
+      "os_disk_read_mb": 0.0
+    },
+    "prefill_4k": {
+      "content": "紅寶石備用發條的出廠編號為「RB-8942-K」，存放於北翼藏書閣第三層暗格。",
+      "reasoning": "The answer: RB-8942-K, stored in 北翼藏書閣第三層暗格.",
+      "reasoning_truncated": false,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 5324,
+        "completion_tokens": 59,
+        "total_tokens": 5383,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      },
+      "prompt_tokens": 5324,
+      "completion_tokens": 59,
+      "total_s": 3.11,
+      "ttft_s": 2.506,
+      "decode_s": 0.61,
+      "wall_prefill_tps": 2124.6,
+      "wall_decode_tps": 97.4,
+      "engine_stats": {},
+      "gpu_peak_vram_mib": 6876,
+      "gpu_peak_temp_c": 66,
+      "gpu_peak_power_w": 92.4,
+      "ram_used_gib": 25.86,
+      "ram_avail_gib": 3.85,
+      "engine_rss_mib": 12965.2,
+      "os_disk_read_mb": 309.86
+    }
+  }
+}
