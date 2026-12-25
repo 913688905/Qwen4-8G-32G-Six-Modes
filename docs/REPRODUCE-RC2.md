@@ -1,6 +1,22 @@
 # RC2 复现指南 · 从下载到自己跑出一组对照
 
-**只想核对视频数字，做第 1 步就够了。** 想知道自己的电脑快不快，再做第 2、3 步。可以做同机成对测试的④见第 4 步。下面所有说明对应 [v2.0.0-rc.2](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/tag/v2.0.0-rc.2)。
+**只想核对视频数字，做第 1 步就够了。** 想知道自己的电脑快不快，再做第 2、3 步。可以做同机成对测试的④见第 4 步。第 1 步只核对原始附件。第 2 步起可使用 main 的兼容修正版，推理配置和历史数据沿用 [v2.0.0-rc.2](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/tag/v2.0.0-rc.2)。
+
+<a id="py080"></a>
+## ②④ 启动时报 unverified Basalt interpreter
+
+原始 RC2 只识别验收机生成的启动器。main 新增对标准 Windows x64 启动器的支持。若按原说明创建的 `py080` 符合[完整哈希表](../v2/Qwen4Local-RC2/NOTICE.md)，可继续使用，无需重新下载模型、引擎或重建环境。
+
+**新用户** 下载 [main 源码 ZIP](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/archive/refs/heads/main.zip)，解压至无空格的本地路径，进入其中的 `v2` 目录，按第 2 步配置。第 1 步的校验值只适用于原始附件。
+
+**已安装原始 RC2 的用户** 先停止自己启动的服务，备份下面四个文件。从同一份修正版的 `v2` 目录复制到原安装中相同的相对位置。安装根目录是并排放着 `Qwen4Local-RC2` 和 `reproduce` 的目录。保留 `artifacts`、`runtime`、`.venv` 以及自己的设置。
+
+- `Qwen4Local-RC2/src/basalt_release.py`
+- `Qwen4Local-RC2/NOTICE.md`
+- `Qwen4Local-RC2/MANIFEST.json`
+- `reproduce/replay.py`
+
+在原安装的 `Qwen4Local-RC2` 目录打开 PowerShell，运行 `py -3.11 -I -B ..\reproduce\replay.py`，再按 [NOTICE 的启动前检查](../v2/Qwen4Local-RC2/NOTICE.md) 验证引擎和启动器。前一项只检查包内文件。两项都通过后，按第 3 步分别测②④。如果遇到 `Wrong RC2 manifest` 或文件变动提示，先检查上面四个文件是否来自同一份源码。
 
 ## 1　不用显卡，先重算视频里的数字
 
@@ -27,7 +43,7 @@ if ($LASTEXITCODE -ne 0) { throw "Check the RC2 download" }
 
 ## 2　把离线自检和真机依赖分开准备
 
-**选择一个入口。** 使用刚才的两个文件，保持在同一个目录执行下列命令。请选择不含空格的本地路径，若 `rc2` 已存在请另选空目录。下载整个仓库的用户也可以跳过解压，直接进入 `v2` 并把下面的 `$check` 设为 `(Resolve-Path ..\docs\verify_rc2.py).Path`。
+**选择一个入口。** 下列解压命令用于原始附件，若要用②④，请先阅读[兼容修正](#py080)。请选择不含空格的本地路径，若 `rc2` 已存在请另选空目录。下载整个仓库的用户也可以跳过解压，直接进入 `v2` 并把下面的 `$check` 设为 `(Resolve-Path ..\docs\verify_rc2.py).Path`。
 
 ```powershell
 $check = (Resolve-Path .\verify_rc2.py).Path

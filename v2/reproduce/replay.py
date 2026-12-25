@@ -10,7 +10,7 @@ import time
 
 HERE=Path(__file__).resolve().parent
 PACKAGE=HERE.parent/'Qwen4Local-RC2'
-EXPECTED='95d12f96b1bffb979e89a55d93f653f06bc921beca1050206f418de41f05579c'
+EXPECTED='48da8988825bc88a58e368eceb888f0dcb97581880d8d4123f312b98f2adbdc6'
 CASES={'short':(1,2,3,4,5),'smoke':(1,2,3,4,5),'prose':(1,),'hard30':(1,2,3,4,5),
        'M03':(4,),'lookup':(3,4),'mixed':(1,),'study':(5,),'wake':(6,)}
 QUESTION='查原始編年史並查看圖片。依序給出秘銀星盤的正確密碼（阿拉伯數字）、圖片 ROUND 下的代號（保留連字號）。只用半形豎線分隔，不加任何解釋。'

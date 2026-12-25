@@ -1,6 +1,8 @@
 # Qwen4 本地六模式 · Strata 与 Basalt
 
-**从这里选版本**　[下载新版 RC2](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/download/v2.0.0-rc.2/Qwen4Local-20261219-rc2-repro-v6.zip) · [校验文件](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/download/v2.0.0-rc.2/Qwen4Local-20261219-rc2-repro-v6.zip.sha256) · [发布说明](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/tag/v2.0.0-rc.2) · [上期视频的旧版指南](README-v1.md)
+**②④ 报 `unverified Basalt interpreter`？** 请使用 [main 兼容修正版](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/archive/refs/heads/main.zip) 里的 `v2` 目录。按旧说明建好 `py080` 的用户可以[只更新四个文件并离线检查](docs/REPRODUCE-RC2.md#py080)。模型、推理参数和视频成绩保持原样。
+
+**核对原始发布包**　[下载原始 RC2](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/download/v2.0.0-rc.2/Qwen4Local-20261219-rc2-repro-v6.zip) · [校验文件](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/download/v2.0.0-rc.2/Qwen4Local-20261219-rc2-repro-v6.zip.sha256) · [发布说明](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/tag/v2.0.0-rc.2) · [上期视频的旧版指南](README-v1.md)
 
 > **[第一次下载？跟着 RC2 复现指南实测](docs/REPRODUCE-RC2.md)**
 >
@@ -10,7 +12,8 @@
 
 | 版本 | 从哪里开始 | 适用场景 |
 | --- | --- | --- |
-| [v2.0.0-rc.2](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/tree/v2.0.0-rc.2/v2) | [安装与启动](v2/Qwen4Local-RC2/README.md) · [外部依赖](v2/Qwen4Local-RC2/NOTICE.md) | 本期视频、六模式本地服务、小千 |
+| [main 兼容修正版](v2/) | [更新说明](docs/REPRODUCE-RC2.md#py080) | 新安装及②④启动器兼容修复 |
+| [v2.0.0-rc.2](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/tree/v2.0.0-rc.2/v2) | [原始发布说明](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/releases/tag/v2.0.0-rc.2) | 视频发布时的原始版本 |
 | [v1.0.1](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/tree/v1.0.1) | [旧版说明](README-v1.md) · [旧版复现](REPRODUCE.md) | 更新前最后一次提交，保留旧版编号和参数 |
 | [v1.0.0](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/tree/v1.0.0) | [原始说明](https://github.com/913688905/Qwen4-8G-32G-Six-Modes/blob/v1.0.0/README.md) | 最初打标签的版本 |
 

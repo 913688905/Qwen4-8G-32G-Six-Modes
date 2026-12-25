@@ -12,6 +12,25 @@ BMANIFESTS = {
     "0.8.0":"74c2eb8c5221590c33018c8f2e6b1412083e7d765098285e74aa224e1c09aa9e",
 }
 
+# Only the Windows x64 py080 launchers reproduced for the 0.8.0 environment.
+# This identifies the launcher, not the base Python or installed packages.
+PY080_LAUNCHERS = frozenset({
+    "d47cdb9156c49a956032572db1cfed8d3a68273439d8465f097289d3afef41c8",  # CPython 3.12.15, BUILD 20261021
+    "97e3805ca87a66e5727163905523d45d7bd41e8d26ccd939d3c29ee92c78789e",  # original RC2 uv launcher
+})
+
+
+def verify_py080(py):
+    try:
+        if not py.is_file() or py.resolve() != py:
+            raise ValueError("missing or redirected launcher")
+        with py.open("rb") as launcher:
+            digest = hashlib.file_digest(launcher, "sha256").hexdigest()
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise Busy("unverified Basalt interpreter: check py080/Scripts/python.exe and its real path") from exc
+    if digest not in PY080_LAUNCHERS:
+        raise Busy(f"unverified Basalt interpreter: SHA-256 {digest}. See NOTICE.md for py080 setup.")
+
 
 def verified_registry(version=RUNTIME_VERSION, expected=None):
     if version not in BMANIFESTS or expected not in (None, BMANIFESTS[version]):
@@ -30,8 +49,6 @@ def verified_registry(version=RUNTIME_VERSION, expected=None):
     reg=dict(REG,basalt_root=str(root),basalt_exe=str(root/"bin/basalt.exe"))
     if version=="0.8.0":
         py=root.parent/"py080"/"Scripts"/"python.exe"
-        if (py.resolve()!=py or hashlib.sha256(py.read_bytes()).hexdigest()!=
-                "97e3805ca87a66e5727163905523d45d7bd41e8d26ccd939d3c29ee92c78789e"):
-            raise Busy("unverified Basalt interpreter")
+        verify_py080(py)
         reg["basalt_python"]=str(py)
     return reg

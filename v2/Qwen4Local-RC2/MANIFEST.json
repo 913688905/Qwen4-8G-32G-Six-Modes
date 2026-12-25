@@ -16,8 +16,8 @@
     "bytes": 1123
   },
   "NOTICE.md": {
-    "sha256": "6e6d62b405ebfa4b8d6326e31113a7b56bd2841dd57127463d567bc458a0cd65",
-    "bytes": 2208
+    "sha256": "6a106b42ed2d84d7276e3dd99c04f61785213a9008a9b014ef417ba8bfa32582",
+    "bytes": 4145
   },
   "Qwen4.ps1": {
     "sha256": "794e4a85ba16576ffe96831bb68d981f6da9528c858af1bc4a4d507fa7ba50f8",
@@ -132,8 +132,8 @@
     "bytes": 2150
   },
   "src/basalt_release.py": {
-    "sha256": "0165b1b9446cb0ee352addd3aadad4c354a4e13c5cf2497f596a9adc7907d226",
-    "bytes": 1657
+    "sha256": "f0bc99762043fa2fd3132d110bb77de12b552c83a4da7a359167a893fddabdff",
+    "bytes": 2423
   },
   "src/bench_guard.py": {
     "sha256": "9fb1c5e87deeb535ecde3d9bd9ef60fa285eee7bd84145d4598b33865ecbb7cb",
